@@ -11,8 +11,6 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PeerJS (Ponte P2P gratuita para parear iPad, Celular e PC; degradado graciosamente se offline) -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 
   <!-- Google Fonts: Anton, Archivo Black, DM Sans e JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1203,56 +1201,61 @@
           <label class="block text-xs font-bold text-muted mb-1">Modelo Gemini</label>
           <select id="aiModelSelect" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-subtle bg-paper">
             <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado — mais inteligente)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback rápido)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Mais leve e rápido)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback clássico)</option>
           </select>
         </div>
+        <div id="aiTestStatus" class="hidden p-2.5 rounded-xl text-xs font-medium border"></div>
         <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-ink-green font-medium">
           🔒 <strong>Privacidade garantida:</strong> Sua chave fica salva <strong>só neste aparelho</strong> (localStorage) e nunca vai para o repositório público do GitHub Pages.
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-3 border-t border-subtle">
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-3 border-t border-subtle">
         <button id="clearAiKeyBtn" type="button" class="text-xs font-semibold text-red-600 hover:underline">Remover chave</button>
-        <button id="saveAiKeyBtn" type="button" class="bg-primary text-white text-sm font-bold px-5 py-2 rounded-xl shadow-sm">Salvar & Ativar IA</button>
+        <div class="flex items-center gap-2">
+          <button id="testAiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-xs font-bold text-ink-green">🔌 Testar Conexão</button>
+          <button id="saveAiKeyBtn" type="button" class="bg-primary text-white text-sm font-bold px-5 py-2 rounded-xl shadow-sm">Salvar & Ativar IA</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
+  <!-- MODAL DE CONFIRMAÇÃO -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/55 flex items-center justify-center p-4">
-    <div class="bg-card rounded-2xl border border-subtle max-w-sm w-full p-5 shadow-xl space-y-4">
+    <div class="bg-card rounded-2xl border border-subtle max-w-sm w-full p-5 shadow-2xl space-y-4">
       <h3 id="confirmTitle" class="text-base font-bold text-ink-black">Confirmar</h3>
       <p id="confirmMessage" class="text-sm text-muted"></p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="confirmCancelBtn" class="px-3.5 py-2 rounded-xl border border-subtle text-sm font-semibold hover:bg-paper">Cancelar</button>
-        <button id="confirmOkBtn" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700">Confirmar</button>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-subtle bg-paper text-xs font-bold">Cancelar</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <div id="toastContainer" class="fixed bottom-16 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     /***************************************************************************
-     * 1. CONSTANTES, SVG OFICIAL PLAY + FLORESTA & 18 EPISÓDIOS DO TCC
+     * 1. CONSTANTES, IDENTIDADE VISUAL & SEED DOS 18 EPISÓDIOS
      ***************************************************************************/
-    const STORAGE_KEY = 'esverdeando_studio_v6';
-    const AI_KEY_STORAGE = 'esverdeando_gemini_key';
+    const STORAGE_KEY = 'esverdeando_studio_v4';
+    const AI_KEY_STORAGE = 'esverdeando_gemini_api_key';
     const AI_MODEL_STORAGE = 'esverdeando_gemini_model';
-    const DB_NAME = 'EsverdeandoStudioDB_v6';
-    const DB_VERSION = 1;
+    const DB_NAME = 'EsverdeandoStudioDB_v4';
+    const DB_VERSION = 2;
     const STORE_AUDIOS = 'audios';
     const STORE_IMAGES = 'images';
     const STORE_SFX = 'sfx';
-    const STORE_BLOCKS = 'blockTakes';
-    const STORE_RECOVERY = 'recovery';
+    const STORE_BLOCKS = 'block_takes';
+    const STORE_RECOVERY = 'recovery_chunks';
 
     const DEFAULT_BRAND = {
-      name: 'ESVERDEANDO',
       bordao: 'Mais um episódio de Esverdeando, onde eu explico alguns conceitos de sustentabilidade para a gente tentar deixar o planeta mais verde!',
       voiceProfile: {
-        tone: 'Leve, curioso, acessível, didático e bem-humorado na medida certa, fora da "bolha verde", sem culpa nem alarmismo.',
-        marks: 'Usa "a gente", perguntas diretas ao ouvinte ("Mas como isso funciona?", "Você já parou pra pensar..."), analogias concretas do dia a dia (roupas retendo calor, torre de blocos) e explicações curtas.',
+        tone: 'Leve, curioso, acessível, acolhedor e sem alarmismo — falando com quem está fora da bolha ambiental.',
+        marks: 'Perguntas diretas ao ouvinte ("Mas como isso funciona? Bom, pensa...", "Então, deu pra entender que..."), analogias do cotidiano (roupas, bolo, clima no dia a dia) e frases curtas.',
         samples: '',
         includeBordao: true
       }
@@ -1449,7 +1452,7 @@
     /***************************************************************************
      * 2B. MOTOR DE IA (GEMINI API + RAIO-X LOCAL FALLBACK)
      ***************************************************************************/
-    const getGeminiKey = () => (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+    const getGeminiKey = () => (localStorage.getItem(AI_KEY_STORAGE) || '').trim().replace(/^["']|["']$/g, '');
     const getGeminiModel = () => localStorage.getItem(AI_MODEL_STORAGE) || 'gemini-2.5-flash';
 
     function updateAiStatusUI() {
@@ -1462,35 +1465,97 @@
         : `Sem chave Gemini? Roda o <strong>Raio-X Local Instantâneo</strong> automaticamente (ou configure grátis no topo).`;
     }
 
-    async function callGeminiAPI(prompt, systemInstruction = '', expectJson = false) {
-      const apiKey = getGeminiKey();
+    function safeParseAiJson(rawText) {
+      const fence = String.fromCharCode(96).repeat(3);
+      const startFence = new RegExp('^' + fence + '(?:json)?\\s*', 'i');
+      const endFence = new RegExp('\\s*' + fence + '$');
+      const cleaned = String(rawText || '').trim().replace(startFence, '').replace(endFence, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error('A IA retornou um JSON incompleto. Tente novamente.');
+      }
+    }
+
+    async function callGeminiAPI(prompt, systemInstruction = '', expectJson = false, overrideKey = null, overrideModel = null) {
+      const apiKey = (overrideKey !== null ? overrideKey : getGeminiKey()).trim().replace(/^["']|["']$/g, '');
       if (!apiKey) return null;
-      const models = [getGeminiModel(), getGeminiModel() === 'gemini-2.5-flash' ? 'gemini-2.0-flash' : 'gemini-2.5-flash'];
+
+      const preferred = overrideModel || getGeminiModel();
+      const models = [...new Set([preferred, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])];
+      let lastError = null;
 
       for (const model of models) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const payload = {
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: expectJson ? { responseMimeType: 'application/json' } : {}
+          generationConfig: {
+            maxOutputTokens: 8192,
+            ...(expectJson ? { responseMimeType: 'application/json' } : {})
+          }
         };
         if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
 
-        for (let attempt = 0; attempt < 3; attempt++) {
+        for (let attempt = 0; attempt < 2; attempt++) {
           try {
-            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            if (res.status === 404) break; // tenta fallback de modelo
-            if (res.status === 429 || res.status >= 500) { await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt))); continue; }
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error?.message || `Erro ${res.status}`);
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!text) throw new Error('Resposta vazia da IA.');
-            return expectJson ? JSON.parse(text) : text;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            const rawBody = await res.text();
+            let data = null;
+            if (rawBody) {
+              try { data = JSON.parse(rawBody); } catch (parseErr) { data = null; }
+            }
+
+            if (res.status === 404) {
+              lastError = new Error(data?.error?.message || `Modelo ${model} indisponível (404).`);
+              break;
+            }
+            if (res.status === 400 || res.status === 401 || res.status === 403) {
+              throw new Error(data?.error?.message || `Chave ou permissão recusada (HTTP ${res.status}). Verifique sua API Key no Google AI Studio.`);
+            }
+            if (res.status === 429 || res.status >= 500) {
+              lastError = new Error(data?.error?.message || (res.status === 429 ? 'Limite gratuito temporário atingido (429). Aguarde alguns segundos.' : `Servidor Gemini instável (${res.status}).`));
+              if (attempt === 0) {
+                await new Promise(r => setTimeout(r, 1200));
+                continue;
+              }
+              break;
+            }
+            if (!res.ok) {
+              throw new Error(data?.error?.message || `Erro HTTP ${res.status}.`);
+            }
+
+            const candidate = data?.candidates?.[0];
+            const text = candidate?.content?.parts?.map(p => p.text || '').join('').trim();
+            if (!text) {
+              const reason = candidate?.finishReason || data?.promptFeedback?.blockReason || 'sem conteúdo';
+              throw new Error(`Resposta vazia da IA (${reason}).`);
+            }
+            return expectJson ? safeParseAiJson(text) : text;
           } catch (err) {
-            if (attempt === 2 && model === models[models.length - 1]) throw err;
+            if (err && err.name === 'TypeError') {
+              lastError = new Error('Falha de rede ao acessar a API do Gemini. Verifique sua conexão ou bloqueadores de navegador.');
+            } else {
+              lastError = err;
+            }
+            if (/Chave|API key|API_KEY|401|403|400/i.test(lastError.message || '')) throw lastError;
+            if (attempt === 0 && !/JSON/i.test(lastError.message || '')) {
+              await new Promise(r => setTimeout(r, 800));
+              continue;
+            }
           }
         }
       }
-      throw new Error('Não foi possível conectar ao Gemini.');
+      throw lastError || new Error('Não foi possível conectar ao Gemini. Verifique sua internet e a chave da API.');
     }
 
     function setBtnLoading(btn, loading, originalLabel) {
@@ -2484,27 +2549,69 @@
       });
       conn.on('data', async msg => {
         if (!msg || !msg.type) return;
-        if (msg.type === 'remote_start') { switchTab('estudio'); startRecording(); }
-        if (msg.type === 'remote_mark') triggerMarkError();
-        if (msg.type === 'remote_stop') stopRecording();
-        if (msg.type === 'episode_sync' && msg.episode) {
+        if (msg.type === 'remote_start') {
+          if (!recObj || recObj.state === 'inactive') startRecording();
+        } else if (msg.type === 'remote_mark') {
+          triggerMarkError();
+        } else if (msg.type === 'remote_stop') {
+          stopRecording();
+        } else if (msg.type === 'episode_sync' && msg.episode) {
           const idx = state.episodes.findIndex(x => x.number === msg.episode.number);
-          if (idx >= 0) state.episodes[idx] = msg.episode; else state.episodes.push(msg.episode);
+          if (idx >= 0) state.episodes[idx] = msg.episode;
+          else state.episodes.push(msg.episode);
           state.selectedEpisodeId = msg.episode.id;
-          saveState(); renderSidebar(); renderEpisode(); showToast(`EP ${msg.episode.number} recebido via P2P!`);
-        }
-        if (msg.type === 'audio_transfer' && msg.arrayBuffer) {
-          const blob = new Blob([msg.arrayBuffer], { type: msg.mime || 'audio/webm' });
+          saveState(); renderSidebar(); renderEpisode();
+          showToast(`Episódio ${msg.episode.number} recebido via P2P!`);
+        } else if (msg.type === 'audio_transfer' && msg.arrayBuffer) {
           const ep = getCurrentEpisode();
-          await dbPut(STORE_AUDIOS, { id: `p2p-${Date.now()}`, episodeId: ep.id, category: 'raw', name: msg.name || 'Take P2P', fileName: msg.fileName || 'take_p2p.webm', createdAt: Date.now(), duration: msg.duration || '', errorMarks: msg.errorMarks || [], blob });
-          renderAudios(ep); showToast('🎙️ Áudio + marcadores recebidos via P2P!');
+          const blob = new Blob([msg.arrayBuffer], { type: msg.mime || 'audio/webm' });
+          await dbPut(STORE_AUDIOS, {
+            id: `p2p-${Date.now()}`,
+            episodeId: ep.id,
+            category: 'raw',
+            name: msg.name || `Take P2P — EP ${ep.number}`,
+            fileName: msg.fileName || `p2p_take.${getExtFromMime(msg.mime)}`,
+            createdAt: Date.now(),
+            duration: msg.duration || '',
+            errorMarks: msg.errorMarks || [],
+            blob
+          });
+          renderAudios(ep);
+          switchSubtab('editor');
+          loadBlobIntoEditor(blob, msg.name || 'Take P2P', msg.errorMarks || []);
+          showToast('Áudio + marcadores recebidos via P2P!');
         }
       });
-      conn.on('close', () => { p2pConns = p2pConns.filter(c => c !== conn); if (!p2pConns.length) updateP2pUI(false); });
+      conn.on('close', () => {
+        p2pConns = p2pConns.filter(c => c !== conn);
+        if (!p2pConns.length) {
+          document.getElementById('p2pStatusText').textContent = 'Status: Desconectado.';
+          updateP2pUI(false);
+        }
+      });
     }
 
-    function startP2pHost() {
-      if (typeof Peer === 'undefined') return showToast('PeerJS indisponível (verifique sua conexão).', 'error');
+    function loadPeerJs() {
+      if (typeof Peer !== 'undefined') return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const existing = document.getElementById('peerjs-cdn-script');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(), { once: true });
+          existing.addEventListener('error', () => reject(new Error('Falha ao carregar PeerJS.')), { once: true });
+          return;
+        }
+        const s = document.createElement('script');
+        s.id = 'peerjs-cdn-script';
+        s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Falha ao carregar PeerJS.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function startP2pHost() {
+      try { await loadPeerJs(); } catch (e) { return showToast('PeerJS indisponível (verifique sua conexão).', 'error'); }
       const room = (document.getElementById('p2pRoomInput').value || 'VERDE-42').trim().toUpperCase();
       if (peerObj) peerObj.destroy();
       peerObj = new Peer(`esverdeando-${room}`);
@@ -2514,8 +2621,8 @@
       peerObj.on('error', err => { document.getElementById('p2pStatusText').textContent = `Erro P2P: ${err.type}`; });
     }
 
-    function joinP2pRoom() {
-      if (typeof Peer === 'undefined') return showToast('PeerJS indisponível (verifique sua conexão).', 'error');
+    async function joinP2pRoom() {
+      try { await loadPeerJs(); } catch (e) { return showToast('PeerJS indisponível (verifique sua conexão).', 'error'); }
       const room = (document.getElementById('p2pRoomInput').value || 'VERDE-42').trim().toUpperCase();
       if (peerObj) peerObj.destroy();
       peerObj = new Peer();
@@ -3335,12 +3442,37 @@
 
       // Modal IA do Estúdio
       const am = document.getElementById('aiModal');
+      const aiTestStatus = document.getElementById('aiTestStatus');
       document.getElementById('openAiModalBtn').onclick = () => {
         document.getElementById('aiApiKeyInput').value = getGeminiKey();
         document.getElementById('aiModelSelect').value = getGeminiModel();
+        aiTestStatus.classList.add('hidden');
         am.classList.remove('hidden');
       };
       document.getElementById('closeAiModalBtn').onclick = () => am.classList.add('hidden');
+      document.getElementById('testAiKeyBtn').onclick = async () => {
+        const keyVal = document.getElementById('aiApiKeyInput').value.trim();
+        const modVal = document.getElementById('aiModelSelect').value;
+        if (!keyVal) {
+          aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-900';
+          aiTestStatus.textContent = '⚠️ Cole sua chave da API Gemini acima antes de testar.';
+          return;
+        }
+        const btn = document.getElementById('testAiKeyBtn');
+        btn.disabled = true; btn.textContent = '⏳ Testando...';
+        aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-paper border-subtle text-muted';
+        aiTestStatus.textContent = `Conectando ao modelo ${modVal}...`;
+        try {
+          const reply = await callGeminiAPI('Responda apenas com: OK', '', false, keyVal, modVal);
+          aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-300 text-ink-green';
+          aiTestStatus.textContent = `✅ Conexão confirmada! Resposta do Gemini: "${String(reply).slice(0, 40)}"`;
+        } catch (err) {
+          aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-red-50 border-red-300 text-red-800';
+          aiTestStatus.textContent = `❌ Falha na conexão: ${err.message}`;
+        } finally {
+          btn.disabled = false; btn.textContent = '🔌 Testar Conexão';
+        }
+      };
       document.getElementById('saveAiKeyBtn').onclick = () => {
         localStorage.setItem(AI_KEY_STORAGE, document.getElementById('aiApiKeyInput').value.trim());
         localStorage.setItem(AI_MODEL_STORAGE, document.getElementById('aiModelSelect').value);
@@ -3349,6 +3481,7 @@
       };
       document.getElementById('clearAiKeyBtn').onclick = () => {
         localStorage.removeItem(AI_KEY_STORAGE); document.getElementById('aiApiKeyInput').value = '';
+        aiTestStatus.classList.add('hidden');
         updateAiStatusUI(); showToast('Chave removida deste aparelho.');
       };
 
