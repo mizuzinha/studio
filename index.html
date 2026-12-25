@@ -1198,11 +1198,16 @@
           <input id="aiApiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-muted mb-1">Modelo Gemini</label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block text-xs font-bold text-muted">Modelo Gemini</label>
+            <button id="refreshModelsBtn" type="button" class="text-[11px] font-bold text-ocean hover:underline">🔄 Carregar modelos da minha conta</button>
+          </div>
           <select id="aiModelSelect" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-subtle bg-paper">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado — mais inteligente)</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Mais leve e rápido)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback clássico)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado — mais atual)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mais rápido / ideal no plano grátis)</option>
+            <option value="gemini-helium">gemini-helium (Gemini 4 — uso geral rápido)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (Estável alternativo)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Legado compatível)</option>
           </select>
         </div>
         <div id="aiTestStatus" class="hidden p-2.5 rounded-xl text-xs font-medium border"></div>
@@ -1452,8 +1457,19 @@
     /***************************************************************************
      * 2B. MOTOR DE IA (GEMINI API + RAIO-X LOCAL FALLBACK)
      ***************************************************************************/
+    const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+    const RETIRED_GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
+    let lastUsedGeminiModel = DEFAULT_GEMINI_MODEL;
+
     const getGeminiKey = () => (localStorage.getItem(AI_KEY_STORAGE) || '').trim().replace(/^["']|["']$/g, '');
-    const getGeminiModel = () => localStorage.getItem(AI_MODEL_STORAGE) || 'gemini-2.5-flash';
+    const getGeminiModel = () => {
+      const saved = (localStorage.getItem(AI_MODEL_STORAGE) || '').trim();
+      if (!saved || RETIRED_GEMINI_MODELS.includes(saved)) {
+        if (saved) localStorage.setItem(AI_MODEL_STORAGE, DEFAULT_GEMINI_MODEL);
+        return DEFAULT_GEMINI_MODEL;
+      }
+      return saved;
+    };
 
     function updateAiStatusUI() {
       const hasKey = !!getGeminiKey();
@@ -1463,6 +1479,21 @@
       if (hint) hint.innerHTML = hasKey
         ? `✨ <strong>Gemini (${getGeminiModel()}) ativo</strong> — análise e geração prontas em 1 clique.`
         : `Sem chave Gemini? Roda o <strong>Raio-X Local Instantâneo</strong> automaticamente (ou configure grátis no topo).`;
+    }
+
+    async function fetchAvailableGeminiModels(apiKey) {
+      const cleanKey = (apiKey || getGeminiKey()).trim().replace(/^["']|["']$/g, '');
+      if (!cleanKey) throw new Error('Cole sua chave da API Gemini primeiro.');
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
+      const rawBody = await res.text();
+      let data = null;
+      try { data = rawBody ? JSON.parse(rawBody) : null; } catch (e) {}
+      if (!res.ok) throw new Error(data?.error?.message || `Erro HTTP ${res.status} ao listar modelos.`);
+      const list = (data?.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => ({ id: String(m.name || '').replace(/^models\//, ''), displayName: m.displayName || m.name }))
+        .filter(m => m.id && !/(embedding|tts|image|live|transcribe|omni|aqa|vision|2\.0-flash)/i.test(m.id));
+      return list;
     }
 
     function safeParseAiJson(rawText) {
@@ -1487,7 +1518,14 @@
       if (!apiKey) return null;
 
       const preferred = overrideModel || getGeminiModel();
-      const models = [...new Set([preferred, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])];
+      const models = [...new Set([
+        preferred,
+        'gemini-3.8-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-helium',
+        'gemini-3.6-flash',
+        'gemini-2.5-flash-lite'
+      ])].filter(m => m && !RETIRED_GEMINI_MODELS.includes(m));
       let lastError = null;
 
       for (const model of models) {
@@ -1515,15 +1553,16 @@
               try { data = JSON.parse(rawBody); } catch (parseErr) { data = null; }
             }
 
-            if (res.status === 404) {
-              lastError = new Error(data?.error?.message || `Modelo ${model} indisponível (404).`);
+            const errMsg = data?.error?.message || '';
+            if (res.status === 404 || /no longer available|not found|not supported for generateContent/i.test(errMsg)) {
+              lastError = new Error(errMsg || `Modelo ${model} indisponível (${res.status}).`);
               break;
             }
             if (res.status === 400 || res.status === 401 || res.status === 403) {
-              throw new Error(data?.error?.message || `Chave ou permissão recusada (HTTP ${res.status}). Verifique sua API Key no Google AI Studio.`);
+              throw new Error(errMsg || `Chave ou permissão recusada (HTTP ${res.status}). Verifique sua API Key no Google AI Studio.`);
             }
             if (res.status === 429 || res.status >= 500) {
-              lastError = new Error(data?.error?.message || (res.status === 429 ? 'Limite gratuito temporário atingido (429). Aguarde alguns segundos.' : `Servidor Gemini instável (${res.status}).`));
+              lastError = new Error(errMsg || (res.status === 429 ? 'Limite gratuito temporário atingido (429). Aguarde alguns segundos.' : `Servidor Gemini instável (${res.status}).`));
               if (attempt === 0) {
                 await new Promise(r => setTimeout(r, 1200));
                 continue;
@@ -1531,7 +1570,7 @@
               break;
             }
             if (!res.ok) {
-              throw new Error(data?.error?.message || `Erro HTTP ${res.status}.`);
+              throw new Error(errMsg || `Erro HTTP ${res.status}.`);
             }
 
             const candidate = data?.candidates?.[0];
@@ -1540,6 +1579,7 @@
               const reason = candidate?.finishReason || data?.promptFeedback?.blockReason || 'sem conteúdo';
               throw new Error(`Resposta vazia da IA (${reason}).`);
             }
+            lastUsedGeminiModel = model;
             return expectJson ? safeParseAiJson(text) : text;
           } catch (err) {
             if (err && err.name === 'TypeError') {
@@ -1547,7 +1587,7 @@
             } else {
               lastError = err;
             }
-            if (/Chave|API key|API_KEY|401|403|400/i.test(lastError.message || '')) throw lastError;
+            if (/Chave|API key|API_KEY|401|403/i.test(lastError.message || '')) throw lastError;
             if (attempt === 0 && !/JSON/i.test(lastError.message || '')) {
               await new Promise(r => setTimeout(r, 800));
               continue;
@@ -3443,16 +3483,58 @@
       // Modal IA do Estúdio
       const am = document.getElementById('aiModal');
       const aiTestStatus = document.getElementById('aiTestStatus');
+      const ensureSelectOption = (selectEl, value, label) => {
+        if (!Array.from(selectEl.options).some(o => o.value === value)) {
+          const opt = document.createElement('option');
+          opt.value = value;
+          opt.textContent = label || value;
+          selectEl.appendChild(opt);
+        }
+        selectEl.value = value;
+      };
       document.getElementById('openAiModalBtn').onclick = () => {
         document.getElementById('aiApiKeyInput').value = getGeminiKey();
-        document.getElementById('aiModelSelect').value = getGeminiModel();
+        ensureSelectOption(document.getElementById('aiModelSelect'), getGeminiModel());
         aiTestStatus.classList.add('hidden');
         am.classList.remove('hidden');
       };
       document.getElementById('closeAiModalBtn').onclick = () => am.classList.add('hidden');
+      document.getElementById('refreshModelsBtn').onclick = async () => {
+        const keyVal = document.getElementById('aiApiKeyInput').value.trim();
+        const btn = document.getElementById('refreshModelsBtn');
+        const sel = document.getElementById('aiModelSelect');
+        if (!keyVal) {
+          aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-900';
+          aiTestStatus.textContent = '⚠️ Cole sua chave da API Gemini acima antes de buscar os modelos.';
+          return;
+        }
+        btn.disabled = true; btn.textContent = '⏳ Buscando...';
+        try {
+          const models = await fetchAvailableGeminiModels(keyVal);
+          if (!models.length) throw new Error('Nenhum modelo compatível encontrado nesta chave.');
+          const prev = sel.value;
+          sel.innerHTML = '';
+          models.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = `${m.id}${m.displayName && m.displayName !== m.id ? ` (${m.displayName})` : ''}`;
+            sel.appendChild(opt);
+          });
+          if (models.some(m => m.id === prev)) sel.value = prev;
+          else if (models.some(m => m.id === DEFAULT_GEMINI_MODEL)) sel.value = DEFAULT_GEMINI_MODEL;
+          aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-300 text-ink-green';
+          aiTestStatus.textContent = `✅ ${models.length} modelos ativos carregados da sua conta!`;
+        } catch (err) {
+          aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-red-50 border-red-300 text-red-800';
+          aiTestStatus.textContent = `❌ ${err.message}`;
+        } finally {
+          btn.disabled = false; btn.textContent = '🔄 Carregar modelos da minha conta';
+        }
+      };
       document.getElementById('testAiKeyBtn').onclick = async () => {
         const keyVal = document.getElementById('aiApiKeyInput').value.trim();
-        const modVal = document.getElementById('aiModelSelect').value;
+        const sel = document.getElementById('aiModelSelect');
+        const modVal = sel.value;
         if (!keyVal) {
           aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-amber-50 border-amber-300 text-amber-900';
           aiTestStatus.textContent = '⚠️ Cole sua chave da API Gemini acima antes de testar.';
@@ -3464,8 +3546,9 @@
         aiTestStatus.textContent = `Conectando ao modelo ${modVal}...`;
         try {
           const reply = await callGeminiAPI('Responda apenas com: OK', '', false, keyVal, modVal);
+          ensureSelectOption(sel, lastUsedGeminiModel);
           aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-300 text-ink-green';
-          aiTestStatus.textContent = `✅ Conexão confirmada! Resposta do Gemini: "${String(reply).slice(0, 40)}"`;
+          aiTestStatus.textContent = `✅ Conexão confirmada com ${lastUsedGeminiModel}! Resposta: "${String(reply).slice(0, 40)}"`;
         } catch (err) {
           aiTestStatus.className = 'p-2.5 rounded-xl text-xs font-medium border bg-red-50 border-red-300 text-red-800';
           aiTestStatus.textContent = `❌ Falha na conexão: ${err.message}`;
