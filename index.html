@@ -200,6 +200,10 @@
         <span class="w-2 h-2 rounded-full bg-primary"></span>Salvo automaticamente
       </span>
 
+      <button id="openAiModalBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border-2 border-primary/40 bg-emerald-50 hover:bg-emerald-100 text-ink-green flex items-center gap-1.5 transition shadow-sm">
+        <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-warm"></span><span>✨ IA do Estúdio</span>
+      </button>
+
       <button id="openSyncModalBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green flex items-center gap-1.5 transition shadow-sm">
         <span>⇄</span><span class="hidden sm:inline">Sincronizar / P2P</span>
       </button>
@@ -306,68 +310,139 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-bold text-ink-green">Etapa 1 — Capítulo Cru (TCC / PDF / Rascunho)</h2>
-                <p class="text-xs text-muted">Cole o texto do TCC ou PDF. Use o limpador para remover quebras de linha no meio das frases.</p>
+                <p class="text-xs text-muted">Cole o texto do TCC ou rascunho. Limpe quebras de PDF e clique em Analisar & Auditar para 2026.</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs text-muted">Palavras: <strong id="rawWordCount" class="text-ink-black">0</strong></span>
                 <button id="cleanPdfBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl bg-sun text-ink-black shadow-sm">🧹 Limpar Quebras de PDF</button>
-                <button id="copyRawToUpdatedBtn" type="button" class="bg-primary text-white text-xs font-bold px-3.5 py-2 rounded-xl">Copiar p/ Atualizado →</button>
+                <button id="copyAuditPromptBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green">📋 Copiar Prompt</button>
               </div>
             </div>
-            <textarea id="rawChapterInput" rows="15" class="w-full p-4 text-sm leading-relaxed rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary resize-y" placeholder="Cole aqui o capítulo cru do TCC ou rascunho de um novo episódio..."></textarea>
+            <textarea id="rawChapterInput" rows="13" class="w-full p-4 text-sm leading-relaxed rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary resize-y" placeholder="Cole aqui o capítulo cru do TCC ou rascunho de um novo episódio..."></textarea>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-subtle">
+              <span id="step1AiHint" class="text-xs text-muted">Sem chave Gemini? Roda o <strong>Raio-X Local Instantâneo</strong> automaticamente.</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="copyRawToUpdatedBtn" type="button" class="text-xs font-bold px-3.5 py-2.5 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green">Pular p/ Atualizado →</button>
+                <button id="runAuditAiBtn" type="button" class="bg-primary text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md hover:brightness-110 transition inline-flex items-center gap-2">
+                  <span>🔍 Analisar & Auditar para 2026</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Etapa 2: Auditoria 2026 -->
+          <!-- Etapa 2: Auditoria & Atualização (2026) -->
           <div id="step-panel-2" class="step-panel hidden bg-card rounded-2xl border-2 border-amber-300/80 p-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-bold text-ink-green flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-warm"></span>Etapa 2 — Auditoria 2024 → 2026
+                  <span class="w-2.5 h-2.5 rounded-full bg-warm"></span>Etapa 2 — Auditoria & Atualização (2024 → 2026)
                 </h2>
-                <p class="text-xs text-muted">Cheque e atualize dados científicos e referências temporais antes de gravar.</p>
+                <p class="text-xs text-muted">Marque os pontos que você quer aplicar na reescrita do episódio atualizado.</p>
               </div>
-              <span id="auditProgressBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-paper border border-subtle text-ink-green">0 / 0 concluídos</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="auditSourceBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-paper border border-subtle text-muted">Manual</span>
+                <span id="auditProgressBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-ink-green">0 / 0 marcados</span>
+              </div>
             </div>
+
+            <div id="auditChecklistContainer" class="space-y-3"></div>
+
             <div class="flex gap-2">
-              <input id="newAuditItemInput" type="text" placeholder="Adicionar ponto de revisão..." class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-subtle bg-paper/60 focus:bg-white focus:outline-none focus:border-warm" />
+              <select id="newAuditCatSelect" class="px-2.5 py-2 text-xs font-bold rounded-xl border border-subtle bg-paper">
+                <option value="dados">📅 Dados 2026</option>
+                <option value="academes">✂️ Academês</option>
+                <option value="ganchos">💡 Ganchos</option>
+              </select>
+              <input id="newAuditItemInput" type="text" placeholder="Adicionar ponto manual de revisão..." class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-subtle bg-paper/60 focus:bg-white focus:outline-none focus:border-warm" />
               <button id="addAuditItemBtn" type="button" class="px-4 py-2 rounded-xl bg-warm text-white text-xs sm:text-sm font-bold">+ Adicionar</button>
             </div>
-            <div id="auditChecklistContainer" class="space-y-2"></div>
-            <div class="flex justify-end pt-2">
-              <button type="button" class="go-step-btn bg-ink-green text-white text-xs font-bold px-4 py-2 rounded-xl" data-step="3">Ir para Capítulo Atualizado →</button>
+
+            <div class="pt-2 border-t border-subtle space-y-1.5">
+              <label class="block text-xs font-bold text-ink-green">📝 Minhas observações / dados novos que quero incluir</label>
+              <textarea id="auditUserNotesInput" rows="2" placeholder="Ex: Quero citar a COP30 em Belém, trocar o exemplo do plástico por um caso recente do Brasil..." class="w-full p-3 text-xs sm:text-sm rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary resize-y"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-subtle">
+              <button id="copyUpdatePromptBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green">📋 Copiar Prompt p/ Gemini</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" class="go-step-btn px-3.5 py-2.5 rounded-xl border border-subtle bg-paper text-xs font-bold text-ink-green" data-step="3">Editar Manualmente →</button>
+                <button id="generateUpdatedAiBtn" type="button" class="bg-primary text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md hover:brightness-110 transition">✨ Gerar Episódio Atualizado</button>
+              </div>
             </div>
           </div>
 
-          <!-- Etapa 3: Capítulo Atualizado -->
+          <!-- Etapa 3: Episódio Atualizado + Perfil do Jeito de Falar -->
           <div id="step-panel-3" class="step-panel hidden space-y-4">
-            <details class="bg-card rounded-2xl border border-subtle p-3.5 shadow-sm">
-              <summary class="text-xs font-bold text-ink-green cursor-pointer">📄 Consultar Capítulo Cru (Referência)</summary>
-              <pre id="rawRefPreview" class="mt-3 pt-3 border-t border-subtle whitespace-pre-wrap font-sans text-xs text-muted max-h-60 overflow-y-auto"></pre>
-            </details>
             <div class="bg-card rounded-2xl border border-subtle p-5 shadow-sm space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-base font-bold text-ink-green">Etapa 3 — Capítulo Atualizado (Texto-Mãe)</h2>
-                  <p class="text-xs text-muted">Texto revisado pronto para virar roteiro e futuro post de blog.</p>
+                  <h2 class="text-base font-bold text-ink-green">Etapa 3 — Episódio Atualizado (Texto-Mãe 2026)</h2>
+                  <p class="text-xs text-muted">Texto limpo, sem academês e atualizado — pronto para virar roteiro falado.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                  <button id="copyFromRawIfEmptyBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green">Copiar do Capítulo Cru</button>
-                  <button type="button" class="go-step-btn bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl" data-step="4">Adaptar para Roteiro →</button>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button id="toggleCompareRawBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green">⇄ Comparar com Texto Cru</button>
+                  <button id="copyFromRawIfEmptyBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-muted">Copiar do Cru</button>
                 </div>
               </div>
-              <textarea id="updatedChapterInput" rows="15" class="w-full p-4 text-sm leading-relaxed rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary resize-y" placeholder="Edite aqui o capítulo atualizado..."></textarea>
+
+              <div id="step3CompareGrid" class="grid grid-cols-1 gap-4">
+                <div id="step3RawCol" class="hidden space-y-1">
+                  <span class="text-[11px] font-bold text-muted uppercase">Capítulo Cru (Referência)</span>
+                  <pre id="rawRefPreview" class="p-3.5 rounded-xl border border-subtle bg-paper/70 whitespace-pre-wrap font-sans text-xs text-muted max-h-[420px] overflow-y-auto"></pre>
+                </div>
+                <div class="space-y-1">
+                  <span class="text-[11px] font-bold text-primary uppercase">Episódio Atualizado</span>
+                  <textarea id="updatedChapterInput" rows="13" class="w-full p-4 text-sm leading-relaxed rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary resize-y" placeholder="Edite aqui o capítulo atualizado ou gere com IA na Etapa 2..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perfil do Meu Jeito de Falar (Salvo globalmente) -->
+            <details class="bg-card rounded-2xl border-2 border-primary/30 p-4 shadow-sm">
+              <summary class="text-sm font-bold text-ink-green cursor-pointer flex items-center justify-between">
+                <span>🗣️ Perfil do Meu Jeito de Falar (salvo para todos os episódios)</span>
+                <span class="text-xs font-normal text-muted">Personalizar estilo da Martha</span>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-subtle space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-bold text-muted mb-1">Tom de Voz</label>
+                    <textarea id="vpToneInput" rows="2" class="w-full p-2.5 rounded-xl border border-subtle bg-paper/50 focus:bg-white"></textarea>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-muted mb-1">Marcas de Fala & Analogias</label>
+                    <textarea id="vpMarksInput" rows="2" class="w-full p-2.5 rounded-xl border border-subtle bg-paper/50 focus:bg-white"></textarea>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold text-muted mb-1">Exemplos de trechos que eu já falei / expressões minhas (opcional)</label>
+                  <textarea id="vpSamplesInput" rows="2" placeholder="Cole aqui frases ou jeitos de explicar que são a sua cara..." class="w-full p-2.5 rounded-xl border border-subtle bg-paper/50 focus:bg-white"></textarea>
+                </div>
+                <label class="flex items-center gap-2 font-bold text-ink-green cursor-pointer">
+                  <input id="vpIncludeBordaoChk" type="checkbox" checked class="accent-[#159A47] w-4 h-4" />
+                  <span>Incluir bordão oficial do Esverdeando na abertura</span>
+                </label>
+              </div>
+            </details>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-card p-4 rounded-2xl border border-subtle shadow-sm">
+              <button id="copyScriptPromptBtn" type="button" class="text-xs font-bold px-3 py-2 rounded-xl border border-subtle bg-paper hover:bg-white text-ink-green">📋 Copiar Prompt de Roteiro</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" class="go-step-btn px-3.5 py-2.5 rounded-xl border border-subtle bg-paper text-xs font-bold text-ink-green" data-step="4">Ir p/ Roteiro Manual →</button>
+                <button id="generateScriptAiBtn" type="button" class="bg-ink-green text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md hover:brightness-110 transition">🎙️ Gerar Roteiro no Meu Jeito de Falar</button>
+              </div>
             </div>
           </div>
 
-          <!-- Etapa 4: Roteiro Adaptado -->
-          <div id="step-panel-4" class="step-panel hidden space-y-3">
+          <!-- Etapa 4: Roteiro Adaptado + Teste de Fala Natural -->
+          <div id="step-panel-4" class="step-panel hidden space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div class="flex items-center gap-1 bg-card p-1 rounded-xl border border-subtle">
                 <button type="button" class="view-pill active text-xs font-bold px-3 py-1.5 rounded-lg transition" data-view="split">⇄ Lado a Lado</button>
                 <button type="button" class="view-pill text-xs font-bold px-3 py-1.5 rounded-lg text-muted transition" data-view="script-only">📝 Só Roteiro</button>
                 <button type="button" class="view-pill text-xs font-bold px-3 py-1.5 rounded-lg text-muted transition" data-view="chapter-only">📖 Só Capítulo</button>
               </div>
-              <button id="goToStudioFromScriptBtn" type="button" class="bg-ink-green text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">🎙 Ir para Gravação & Blocos →</button>
+              <button id="goToStudioFromScriptBtn" type="button" class="bg-primary text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md hover:brightness-110 transition">🚀 Ir para Gravação & Teleprompter →</button>
             </div>
 
             <div id="step4Grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
@@ -379,7 +454,7 @@
                   </div>
                   <span id="coverageCounter" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-ink-green border border-emerald-200">0/0 cobertos</span>
                 </div>
-                <div id="chapterParagraphsTracker" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+                <div id="chapterParagraphsTracker" class="space-y-2 max-h-[58vh] overflow-y-auto pr-1"></div>
               </div>
 
               <div id="step4ScriptCol" class="bg-card rounded-2xl border border-subtle p-4 shadow-sm space-y-3">
@@ -388,7 +463,10 @@
                     <h3 class="text-sm font-bold text-ink-green">Roteiro Falado (Teleprompter)</h3>
                     <p class="text-[11px] text-muted">Palavras: <strong id="scriptWordCount" class="text-ink-black">0</strong> • Tempo est.: <strong id="scriptDurationEst" class="text-primary">0 min 00 s</strong> (~135 ppm)</p>
                   </div>
-                  <button id="previewBlocksBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-paper border border-subtle text-ink-green">🧩 Ver Blocos (<span id="btnBlocksNum">0</span>)</button>
+                  <div class="flex items-center gap-1.5">
+                    <button id="undoScriptAdaptBtn" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">↩️ Desfazer Adaptação</button>
+                    <button id="previewBlocksBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-paper border border-subtle text-ink-green">🧩 Blocos (<span id="btnBlocksNum">0</span>)</button>
+                  </div>
                 </div>
 
                 <div class="flex items-center gap-1.5 flex-wrap bg-paper p-2 rounded-xl border border-subtle">
@@ -401,13 +479,58 @@
                   <button type="button" class="insert-tag-btn text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-900 border border-indigo-300" data-tag="[SOM]">[SOM]</button>
                 </div>
 
-                <textarea id="scriptTextInput" rows="18" class="w-full p-4 text-sm sm:text-base leading-relaxed rounded-xl border border-subtle bg-paper/40 focus:bg-white focus:outline-none focus:border-primary resize-y" placeholder="Adapte aqui o roteiro para falar no microfone. Separe blocos com uma linha em branco..."></textarea>
+                <textarea id="scriptTextInput" rows="16" class="w-full p-4 text-sm sm:text-base leading-relaxed rounded-xl border border-subtle bg-paper/40 focus:bg-white focus:outline-none focus:border-primary resize-y" placeholder="Adapte aqui o roteiro para falar no microfone. Separe blocos com uma linha em branco..."></textarea>
 
                 <div id="improvNotesBox" class="hidden pt-2 border-t border-subtle space-y-1.5">
                   <h4 class="text-xs font-bold text-ocean">💡 Notas de Improviso da Gravação</h4>
                   <div id="improvNotesList" class="space-y-1.5"></div>
                 </div>
               </div>
+            </div>
+
+            <!-- Bloco Integrado: Transcrever Trecho & Adaptar Roteiro -->
+            <div class="bg-card rounded-2xl border-2 border-ocean/40 p-4 sm:p-5 shadow-sm space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-ink-green">🎤 Transcrever Trecho & Adaptar Roteiro (Teste de Fala Natural)</h3>
+                  <p class="text-xs text-muted">Teste falar um trecho em voz alta de improviso — a IA incorpora suas boas ideias e exemplos mantendo a precisão científica.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="step4TestScopeSelect" class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-subtle bg-paper">
+                    <option value="trecho">Trecho específico</option>
+                    <option value="inteiro">Roteiro inteiro</option>
+                  </select>
+                  <button id="step4MicBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+                    <span>🎤 Falar Trecho Agora</span>
+                  </button>
+                </div>
+              </div>
+
+              <textarea id="step4SpokenInput" rows="3" class="w-full p-3 text-xs sm:text-sm rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-ocean resize-y" placeholder="Clique em 'Falar Trecho Agora' para transcrever ao vivo em português (ou cole aqui uma transcrição)..."></textarea>
+
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span id="step4MicStatus" class="text-[11px] text-muted">Pronto para testar sua fala natural.</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button id="step4SaveCutBtn" type="button" class="px-3 py-2 rounded-xl bg-warm text-white text-xs font-bold">🎬 Salvar Ideia de Corte</button>
+                  <button id="step4AdaptAiBtn" type="button" class="px-4 py-2 rounded-xl bg-ocean text-white text-xs font-bold shadow-sm">🪄 Adaptar Roteiro com o que Surgiu</button>
+                </div>
+              </div>
+
+              <!-- Resumo da Adaptação Sugerida pela IA -->
+              <div id="step4AdaptResultBox" class="hidden p-4 rounded-xl bg-emerald-50 border-2 border-primary/40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-ink-green">✨ Sugestão de Adaptação Pronta</span>
+                  <div class="flex items-center gap-2">
+                    <button id="step4DiscardAdaptBtn" type="button" class="text-xs font-semibold text-muted hover:text-ink-black px-2 py-1">Descartar</button>
+                    <button id="step4ApplyAdaptBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">✅ Aplicar no Roteiro</button>
+                  </div>
+                </div>
+                <p id="step4AdaptSummaryText" class="text-xs text-ink-black leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="bottomGoToStudioBtn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-ink-green text-white text-sm font-bold shadow-lg hover:brightness-110 transition">🚀 Tudo Pronto! Ir para Gravação & Teleprompter →</button>
             </div>
           </div>
         </section>
@@ -723,7 +846,10 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-7 space-y-4">
               <div class="bg-card rounded-2xl border border-subtle p-4 shadow-sm space-y-2.5">
-                <h2 class="text-sm font-bold text-ink-green">Modelos de Legenda (baseados nas suas referências)</h2>
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h2 class="text-sm font-bold text-ink-green">Modelos de Legenda (baseados nas suas referências)</h2>
+                  <button id="generateSpotifyAiBtn" type="button" class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-primary text-white shadow-sm hover:brightness-110 transition">✨ Gerar Legenda com IA</button>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <button type="button" class="spotify-tpl-btn active text-left p-2.5 rounded-xl border border-subtle bg-paper/50 transition" data-tpl="editorial">
                     <div class="text-xs font-bold">1. Investigativo</div>
@@ -782,9 +908,12 @@
              ================================================================== -->
         <section id="tab-cortes" class="tab-panel hidden max-w-6xl mx-auto space-y-4">
           <div class="bg-card rounded-2xl border border-subtle p-4 shadow-sm space-y-3">
-            <div>
-              <h2 class="text-base font-bold text-ink-green">Cortes Visuais (Instagram Reels & TikTok)</h2>
-              <p class="text-xs text-muted">Vídeos curtos mostrando o rosto com exemplos visuais. Escolha um template rápido:</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-ink-green">Cortes Visuais (Instagram Reels & TikTok)</h2>
+                <p class="text-xs text-muted">Vídeos curtos mostrando o rosto com exemplos visuais. Escolha um template ou gere com IA:</p>
+              </div>
+              <button id="generateCutsAiBtn" type="button" class="text-xs font-bold px-4 py-2 rounded-xl bg-primary text-white shadow-sm hover:brightness-110 transition shrink-0">✨ Sugerir 3 Cortes com IA</button>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" class="add-cut-tpl text-xs font-bold px-3.5 py-2 rounded-xl bg-warm text-white shadow-sm" data-format="Mito vs. Realidade">+ Mito vs. Realidade</button>
@@ -1045,6 +1174,50 @@
     </div>
   </div>
 
+  <!-- MODAL: IA DO ESTÚDIO (GEMINI API GRATUITA) -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-card rounded-2xl border-2 border-primary/40 max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-subtle pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-ink-green">✨ IA do Estúdio (Gemini Gratuita)</h2>
+          <p class="text-xs text-muted">Audite capítulos para 2026, gere roteiros no seu jeito e crie legendas/cortes.</p>
+        </div>
+        <button id="closeAiModalBtn" class="text-muted hover:text-ink-black text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-paper border border-subtle text-xs space-y-1.5 leading-relaxed">
+        <div class="font-bold text-ink-green">Como ativar de graça em 3 passos (1 minuto):</div>
+        <ol class="list-decimal pl-4 space-y-1 text-muted">
+          <li>Acesse o <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-ocean font-bold underline">Google AI Studio (aistudio.google.com/apikey)</a> com sua conta Google.</li>
+          <li>Clique em <strong>"Create API key"</strong> e copie o código gerado.</li>
+          <li>Cole a chave abaixo e salve. Pronto — 100% gratuito no plano free!</li>
+        </ol>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-ink-green mb-1">Chave da API Gemini</label>
+          <input id="aiApiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-subtle bg-paper/50 focus:bg-white focus:outline-none focus:border-primary" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">Modelo Gemini</label>
+          <select id="aiModelSelect" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-subtle bg-paper">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado — mais inteligente)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback rápido)</option>
+          </select>
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-ink-green font-medium">
+          🔒 <strong>Privacidade garantida:</strong> Sua chave fica salva <strong>só neste aparelho</strong> (localStorage) e nunca vai para o repositório público do GitHub Pages.
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-subtle">
+        <button id="clearAiKeyBtn" type="button" class="text-xs font-semibold text-red-600 hover:underline">Remover chave</button>
+        <button id="saveAiKeyBtn" type="button" class="bg-primary text-white text-sm font-bold px-5 py-2 rounded-xl shadow-sm">Salvar & Ativar IA</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/55 flex items-center justify-center p-4">
     <div class="bg-card rounded-2xl border border-subtle max-w-sm w-full p-5 shadow-xl space-y-4">
@@ -1064,6 +1237,8 @@
      * 1. CONSTANTES, SVG OFICIAL PLAY + FLORESTA & 18 EPISÓDIOS DO TCC
      ***************************************************************************/
     const STORAGE_KEY = 'esverdeando_studio_v6';
+    const AI_KEY_STORAGE = 'esverdeando_gemini_key';
+    const AI_MODEL_STORAGE = 'esverdeando_gemini_model';
     const DB_NAME = 'EsverdeandoStudioDB_v6';
     const DB_VERSION = 1;
     const STORE_AUDIOS = 'audios';
@@ -1074,7 +1249,13 @@
 
     const DEFAULT_BRAND = {
       name: 'ESVERDEANDO',
-      bordao: 'Mais um episódio de Esverdeando, onde eu explico alguns conceitos de sustentabilidade para a gente tentar deixar o planeta mais verde!'
+      bordao: 'Mais um episódio de Esverdeando, onde eu explico alguns conceitos de sustentabilidade para a gente tentar deixar o planeta mais verde!',
+      voiceProfile: {
+        tone: 'Leve, curioso, acessível, didático e bem-humorado na medida certa, fora da "bolha verde", sem culpa nem alarmismo.',
+        marks: 'Usa "a gente", perguntas diretas ao ouvinte ("Mas como isso funciona?", "Você já parou pra pensar..."), analogias concretas do dia a dia (roupas retendo calor, torre de blocos) e explicações curtas.',
+        samples: '',
+        includeBordao: true
+      }
     };
 
     const PALETTE_SWATCHES = [
@@ -1173,7 +1354,8 @@
     function createBlankEpisode(number, title = 'Novo Episódio') {
       return {
         id: number, number, title, status: 'Planejado',
-        rawChapter: '', auditItems: [], updatedChapter: '', coveredParagraphs: [],
+        rawChapter: '', auditItems: [], auditUserNotes: '', auditSource: 'Manual',
+        updatedChapter: '', coveredParagraphs: [],
         scriptText: '', improvNotes: [],
         spotifyTemplate: 'editorial',
         spotifyTitle: `Ep. ${String(number).padStart(2, '0')} — ${title}`,
@@ -1187,7 +1369,7 @@
     function buildInitialEpisodes() {
       return EPISODES_SEED.map(item => {
         const ep = createBlankEpisode(item.n, item.title);
-        ep.auditItems = item.audits.map((text, idx) => ({ id: `au-${item.n}-${idx}`, text, done: false }));
+        ep.auditItems = item.audits.map((text, idx) => ({ id: `au-${item.n}-${idx}`, cat: 'dados', text, done: true }));
         if (item.n === 1) {
           ep.status = 'Roteiro';
           ep.auditItems.forEach(a => a.done = true);
@@ -1256,12 +1438,110 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.episodes) && parsed.episodes.length) {
-            state.brand = { ...DEFAULT_BRAND, ...(parsed.brand || {}) };
+            state.brand = { ...DEFAULT_BRAND, ...(parsed.brand || {}), voiceProfile: { ...DEFAULT_BRAND.voiceProfile, ...((parsed.brand && parsed.brand.voiceProfile) || {}) } };
             state.episodes = parsed.episodes;
             state.selectedEpisodeId = parsed.selectedEpisodeId || parsed.episodes[0].id;
           }
         }
       } catch (e) {}
+    }
+
+    /***************************************************************************
+     * 2B. MOTOR DE IA (GEMINI API + RAIO-X LOCAL FALLBACK)
+     ***************************************************************************/
+    const getGeminiKey = () => (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+    const getGeminiModel = () => localStorage.getItem(AI_MODEL_STORAGE) || 'gemini-2.5-flash';
+
+    function updateAiStatusUI() {
+      const hasKey = !!getGeminiKey();
+      const dot = document.getElementById('aiStatusDot');
+      if (dot) dot.className = `w-2 h-2 rounded-full ${hasKey ? 'bg-primary' : 'bg-warm'}`;
+      const hint = document.getElementById('step1AiHint');
+      if (hint) hint.innerHTML = hasKey
+        ? `✨ <strong>Gemini (${getGeminiModel()}) ativo</strong> — análise e geração prontas em 1 clique.`
+        : `Sem chave Gemini? Roda o <strong>Raio-X Local Instantâneo</strong> automaticamente (ou configure grátis no topo).`;
+    }
+
+    async function callGeminiAPI(prompt, systemInstruction = '', expectJson = false) {
+      const apiKey = getGeminiKey();
+      if (!apiKey) return null;
+      const models = [getGeminiModel(), getGeminiModel() === 'gemini-2.5-flash' ? 'gemini-2.0-flash' : 'gemini-2.5-flash'];
+
+      for (const model of models) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: expectJson ? { responseMimeType: 'application/json' } : {}
+        };
+        if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (res.status === 404) break; // tenta fallback de modelo
+            if (res.status === 429 || res.status >= 500) { await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt))); continue; }
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error?.message || `Erro ${res.status}`);
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Resposta vazia da IA.');
+            return expectJson ? JSON.parse(text) : text;
+          } catch (err) {
+            if (attempt === 2 && model === models[models.length - 1]) throw err;
+          }
+        }
+      }
+      throw new Error('Não foi possível conectar ao Gemini.');
+    }
+
+    function setBtnLoading(btn, loading, originalLabel) {
+      if (!btn) return;
+      btn.disabled = loading;
+      btn.innerHTML = loading ? `<span class="animate-pulse">⏳ Processando com IA...</span>` : originalLabel;
+    }
+
+    // RAIO-X LOCAL INSTANTÂNEO (Fallback sem chave de API)
+    function runLocalXRayAudit(rawText) {
+      const items = [];
+      const add = (cat, text) => items.push({ id: `au-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, cat, text, done: true });
+
+      const oldYears = [...new Set((rawText.match(/\b(201[5-9]|202[0-4])\b/g) || []))];
+      if (oldYears.length) add('dados', `Atualizar referências e dados dos anos ${oldYears.join(', ')} para o cenário de 2026.`);
+
+      const tempExpr = rawText.match(/\b(esse ano|neste ano|hoje,?\s*em\s*202\d|atualmente|nos últimos anos)\b/gi);
+      if (tempExpr) add('dados', `Revisar expressões temporais soltas encontradas: "${[...new Set(tempExpr)].slice(0, 4).join('", "')}".`);
+
+      if (/7,9\s*bilh|8\s*bilh/i.test(rawText)) add('dados', 'Atualizar população mundial para > 8,2 bilhões de pessoas (ONU 2025/2026).');
+      if (/420\s*ppm/i.test(rawText)) add('dados', 'Atualizar concentração de CO₂ de 420 ppm para > 426–428 ppm (Mauna Loa 2026).');
+      if (/300\s*milh.*pl[áa]st/i.test(rawText)) add('dados', 'Atualizar produção global de plástico de 300 Mt para > 400 milhões de toneladas/ano.');
+
+      const abnt = rawText.match(/\([A-ZÀ-Ú][A-ZÀ-Ú\s.,;&]+?\d{4}[a-z]?\)/g);
+      if (abnt) add('academes', `Traduzir ${abnt.length} citação(ões) ABNT para fala natural (ex: ${abnt.slice(0, 2).join(', ')}).`);
+      if (/et\s+al\./i.test(rawText)) add('academes', 'Remover "et al." e substituir por "pesquisadores" ou "um estudo recente".');
+
+      const figs = rawText.match(/\b(figura\s*\d+|gr[áa]fico\s*(acima|abaixo|\d+)|tabela\s*\d+|ap[êe]ndice\s*[a-z])\b/gi);
+      if (figs) add('academes', `Adaptar referências visuais que não funcionam em áudio puro: "${[...new Set(figs)].join('", "')}".`);
+
+      const longSentences = rawText.split(/[.!?]+/).filter(s => s.trim().split(/\s+/).length > 35).length;
+      if (longSentences > 0) add('academes', `Quebrar ${longSentences} frase(s) muito longa(s) (>35 palavras) em períodos curtos para facilitar a respiração.`);
+
+      add('ganchos', 'Abrir com uma pergunta direta ligada ao cotidiano do ouvinte antes de trazer o conceito científico.');
+      add('ganchos', 'Incluir pelo menos 1 analogia concreta do dia a dia para explicar o conceito principal sem alarmismo.');
+      return items;
+    }
+
+    function buildAuditPrompt(ep) {
+      return `Atue como editor-chefe de um podcast brasileiro de educação ambiental chamado "Esverdeando" (ano atual: 2026), voltado para o público geral fora da bolha verde.\n\nAnalise o texto cru abaixo do episódio "${ep.title}" (escrito originalmente em 2024 para um TCC) e retorne APENAS um JSON válido com a estrutura:\n{"dados": ["..."], "academes": ["..."], "ganchos": ["..."]}\n\nOnde:\n- "dados": lista de 3 a 5 dados, datas, números ou expressões temporais ("esse ano", "hoje em 2024", população, CO2, recordes climáticos) que precisam ser atualizados para 2026.\n- "academes": lista de 2 a 4 citações ABNT, "et al.", referências a "Figura X/gráfico" ou termos técnicos que precisam ser traduzidos para áudio.\n- "ganchos": lista de 2 a 3 ideias de ganchos, perguntas ao ouvinte ou analogias do dia a dia sem alarmismo.\n\nTEXTO CRU:\n${ep.rawChapter}`;
+    }
+
+    function buildUpdateChapterPrompt(ep) {
+      const checked = ep.auditItems.filter(a => a.done).map(a => `- [${a.cat || 'geral'}] ${a.text}`).join('\n');
+      return `Reescreva o capítulo abaixo do episódio "${ep.title}" para ser o TEXTO-MÃE ATUALIZADO (2026) do podcast Esverdeando.\n\nRegras:\n1. Aplique todos os ajustes marcados na auditoria abaixo e atualize o contexto temporal para 2026.\n2. Remova citações ABNT secas (ex: "(AUTOR, 2024)", "et al.") e integre as fontes de forma fluida no texto.\n3. Remova referências visuais como "Figura 3" ou "gráfico acima", descrevendo a ideia de forma compreensível.\n4. Mantenha rigor científico, clareza e parágrafos bem divididos.\n\nITENS MARCADOS NA AUDITORIA:\n${checked || '- Revisar clareza e atualizar para 2026.'}\n\nOBSERVAÇÕES DA MARTHA:\n${ep.auditUserNotes || 'Nenhuma observação extra.'}\n\nTEXTO CRU:\n${ep.rawChapter}`;
+    }
+
+    function buildScriptPrompt(ep) {
+      const vp = state.brand.voiceProfile || DEFAULT_BRAND.voiceProfile;
+      const bordaoLine = vp.includeBordao ? `Comece o roteiro exatamente com:\n[VINHETA] [BORDÃO] ${state.brand.bordao} [PAUSA]\n` : '';
+      return `Transforme o Episódio Atualizado abaixo em um ROTEIRO FALADO PARA TELEPROMPTER do podcast "Esverdeando", apresentado pela engenheira ambiental Martha Mizukami.\n\nPERFIL DO JEITO DE FALAR DA MARTHA:\n- Tom: ${vp.tone}\n- Marcas de fala: ${vp.marks}\n${vp.samples ? `- Exemplos de falas dela: ${vp.samples}\n` : ''}\nREGRAS DE FORMATAÇÃO:\n${bordaoLine}- Divida em blocos curtos (parágrafos de 2 a 4 linhas separados por linha em branco) para facilitar a respiração.\n- Use marcações entre colchetes de forma equilibrada: [PAUSA], [ÊNFASE], [RESPIRO], [EXEMPLO], [VINHETA].\n- Linguagem 100% falada em português brasileiro natural, sem soar como texto lido.\n\nEPISÓDIO ATUALIZADO:\n${ep.updatedChapter}`;
     }
 
     let saveTimer = null;
@@ -2303,15 +2583,33 @@
     function renderAuditChecklist(ep) {
       const box = document.getElementById('auditChecklistContainer'); box.innerHTML = '';
       const total = ep.auditItems.length, done = ep.auditItems.filter(a => a.done).length;
-      document.getElementById('auditProgressBadge').textContent = `${done} / ${total} concluídos`;
-      if (!total) { box.innerHTML = `<p class="text-xs text-muted italic">Nenhum ponto de auditoria cadastrado.</p>`; return; }
-      ep.auditItems.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = `p-3 rounded-xl border flex items-start gap-2.5 text-xs sm:text-sm ${item.done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/40 border-amber-200'}`;
-        row.innerHTML = `<input type="checkbox" ${item.done ? 'checked' : ''} class="au-chk mt-1 accent-[#159A47] w-4 h-4 cursor-pointer" /><span class="flex-1 leading-relaxed ${item.done ? 'line-through text-muted' : ''}">${item.text}</span><button type="button" class="au-del text-red-500 px-1">✕</button>`;
-        row.querySelector('.au-chk').onchange = e => { item.done = e.target.checked; saveState(); renderAuditChecklist(ep); };
-        row.querySelector('.au-del').onclick = () => { ep.auditItems.splice(idx, 1); saveState(); renderAuditChecklist(ep); };
-        box.appendChild(row);
+      document.getElementById('auditProgressBadge').textContent = `${done} / ${total} marcados`;
+      document.getElementById('auditSourceBadge').textContent = ep.auditSource || 'Manual';
+      document.getElementById('auditUserNotesInput').value = ep.auditUserNotes || '';
+      if (!total) { box.innerHTML = `<p class="text-xs text-muted italic">Clique em "Analisar & Auditar para 2026" na Etapa 1 ou adicione pontos manualmente abaixo.</p>`; return; }
+
+      const groups = [
+        { key: 'dados', title: '📅 Dados, Datas e Fatos para Atualizar (2024 → 2026)', cls: 'border-amber-300 bg-amber-50/50' },
+        { key: 'academes', title: '✂️ Tradução do "Academês" para Áudio', cls: 'border-sky-300 bg-sky-50/50' },
+        { key: 'ganchos', title: '💡 Ganchos, Analogias e Fora da Bolha', cls: 'border-emerald-300 bg-emerald-50/50' }
+      ];
+
+      groups.forEach(g => {
+        const items = ep.auditItems.filter(it => (it.cat || 'dados') === g.key);
+        if (!items.length) return;
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-2xl border ${g.cls} space-y-2`;
+        card.innerHTML = `<div class="text-xs font-bold text-ink-green">${g.title}</div><div class="g-list space-y-1.5"></div>`;
+        const gList = card.querySelector('.g-list');
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl bg-white/90 border border-subtle flex items-start gap-2.5 text-xs sm:text-sm';
+          row.innerHTML = `<input type="checkbox" ${item.done ? 'checked' : ''} class="au-chk mt-0.5 accent-[#159A47] w-4 h-4 cursor-pointer shrink-0" /><span class="flex-1 leading-relaxed">${item.text}</span><button type="button" class="au-del text-red-500 px-1 shrink-0">✕</button>`;
+          row.querySelector('.au-chk').onchange = e => { item.done = e.target.checked; saveState(); renderAuditChecklist(ep); };
+          row.querySelector('.au-del').onclick = () => { ep.auditItems = ep.auditItems.filter(x => x.id !== item.id); saveState(); renderAuditChecklist(ep); };
+          gList.appendChild(row);
+        });
+        box.appendChild(card);
       });
     }
 
@@ -2551,6 +2849,11 @@
       document.getElementById('updatedChapterInput').value = ep.updatedChapter || '';
       document.getElementById('scriptTextInput').value = ep.scriptText || '';
       document.getElementById('adaptOrigTa').value = ep.scriptText || '';
+      const vp = state.brand.voiceProfile || DEFAULT_BRAND.voiceProfile;
+      document.getElementById('vpToneInput').value = vp.tone || '';
+      document.getElementById('vpMarksInput').value = vp.marks || '';
+      document.getElementById('vpSamplesInput').value = vp.samples || '';
+      document.getElementById('vpIncludeBordaoChk').checked = vp.includeBordao !== false;
       updateWordMetrics(); renderAuditChecklist(ep); renderChapterParagraphsTracker(ep); renderImprovNotes(ep);
       syncTeleprompterContent(); renderAudios(ep); renderBlocksMode(); renderSpotifySection(ep); renderReels(ep); renderEpisodeCover(ep);
     }
@@ -2602,15 +2905,197 @@
       document.querySelectorAll('.step-btn, .go-step-btn').forEach(b => b.onclick = () => switchStep(b.dataset.step));
       document.querySelectorAll('.view-pill').forEach(b => b.onclick = () => applyStep4View(b.dataset.view));
       document.getElementById('goToStudioFromScriptBtn').onclick = () => switchTab('estudio');
+      document.getElementById('bottomGoToStudioBtn').onclick = () => switchTab('estudio');
       document.getElementById('previewBlocksBtn').onclick = () => { switchTab('estudio'); document.getElementById('modeBlocksBtn').click(); };
       document.getElementById('rawChapterInput').oninput = e => { getCurrentEpisode().rawChapter = e.target.value; updateWordMetrics(); saveState(); };
       document.getElementById('cleanPdfBtn').onclick = () => {
         const ta = document.getElementById('rawChapterInput'); if (!ta.value.trim()) return;
         ta.value = cleanPdfText(ta.value); getCurrentEpisode().rawChapter = ta.value; updateWordMetrics(); saveState(); showToast('Quebras de PDF limpas!');
       };
+      document.getElementById('copyAuditPromptBtn').onclick = () => {
+        const ep = getCurrentEpisode(); if (!ep.rawChapter.trim()) return showToast('Cole o capítulo cru primeiro.', 'warm');
+        copyToClipboard(buildAuditPrompt(ep));
+      };
+      document.getElementById('runAuditAiBtn').onclick = async () => {
+        const ep = getCurrentEpisode();
+        if (!ep.rawChapter.trim()) return showToast('Cole o texto do capítulo cru primeiro.', 'warm');
+        const btn = document.getElementById('runAuditAiBtn');
+        if (!getGeminiKey()) {
+          ep.auditItems = runLocalXRayAudit(ep.rawChapter);
+          ep.auditSource = '⚡ Raio-X Local';
+          if (ep.status === 'Planejado') ep.status = 'Auditando';
+          saveState(); renderSidebar(); renderAuditChecklist(ep); switchStep(2);
+          showToast('Raio-X Local concluído! Configure a IA no topo para análise profunda.', 'warm');
+          return;
+        }
+        setBtnLoading(btn, true, '🔍 Analisar & Auditar para 2026');
+        try {
+          const res = await callGeminiAPI(buildAuditPrompt(ep), 'Você é um editor especialista em educação ambiental e podcasts no Brasil em 2026.', true);
+          const items = [];
+          ['dados', 'academes', 'ganchos'].forEach(cat => {
+            if (Array.isArray(res[cat])) res[cat].forEach((txt, i) => items.push({ id: `au-${Date.now()}-${cat}-${i}`, cat, text: String(txt), done: true }));
+          });
+          ep.auditItems = items.length ? items : runLocalXRayAudit(ep.rawChapter);
+          ep.auditSource = `✨ Gemini (${getGeminiModel()})`;
+          if (ep.status === 'Planejado') ep.status = 'Auditando';
+          saveState(); renderSidebar(); renderAuditChecklist(ep); switchStep(2);
+          showToast('Auditoria 2026 gerada com IA!');
+        } catch (err) {
+          showToast(`Erro na IA (${err.message}). Rodando Raio-X Local...`, 'error');
+          ep.auditItems = runLocalXRayAudit(ep.rawChapter); ep.auditSource = '⚡ Raio-X Local';
+          saveState(); renderAuditChecklist(ep); switchStep(2);
+        } finally { setBtnLoading(btn, false, '🔍 Analisar & Auditar para 2026'); }
+      };
+
+      document.getElementById('auditUserNotesInput').oninput = e => { getCurrentEpisode().auditUserNotes = e.target.value; saveState(); };
+      document.getElementById('copyUpdatePromptBtn').onclick = () => copyToClipboard(buildUpdateChapterPrompt(getCurrentEpisode()));
+      document.getElementById('generateUpdatedAiBtn').onclick = async () => {
+        const ep = getCurrentEpisode();
+        if (!ep.rawChapter.trim()) return showToast('Cole o texto cru na Etapa 1 primeiro.', 'warm');
+        if (!getGeminiKey()) {
+          copyToClipboard(buildUpdateChapterPrompt(ep));
+          showToast('Prompt copiado! Cole no Gemini ou configure sua chave gratuita em ✨ IA do Estúdio.', 'warm');
+          document.getElementById('aiModal').classList.remove('hidden');
+          return;
+        }
+        const btn = document.getElementById('generateUpdatedAiBtn');
+        setBtnLoading(btn, true, '✨ Gerar Episódio Atualizado');
+        try {
+          const text = await callGeminiAPI(buildUpdateChapterPrompt(ep), 'Você é um redator científico didático escrevendo em português brasileiro.');
+          ep.updatedChapter = text.trim();
+          ep.coveredParagraphs = [];
+          document.getElementById('updatedChapterInput').value = ep.updatedChapter;
+          saveState(); switchStep(3); showToast('Episódio atualizado gerado!');
+        } catch (err) { showToast(`Erro na IA: ${err.message}`, 'error'); }
+        finally { setBtnLoading(btn, false, '✨ Gerar Episódio Atualizado'); }
+      };
+
+      document.getElementById('toggleCompareRawBtn').onclick = () => {
+        const col = document.getElementById('step3RawCol'), grid = document.getElementById('step3CompareGrid');
+        const showing = col.classList.toggle('hidden');
+        grid.classList.toggle('lg:grid-cols-2', !showing);
+        if (!showing) document.getElementById('rawRefPreview').textContent = getCurrentEpisode().rawChapter || 'Sem texto cru.';
+      };
+
+      // Perfil do Jeito de Falar (Global)
+      const saveVP = () => {
+        state.brand.voiceProfile = {
+          tone: document.getElementById('vpToneInput').value,
+          marks: document.getElementById('vpMarksInput').value,
+          samples: document.getElementById('vpSamplesInput').value,
+          includeBordao: document.getElementById('vpIncludeBordaoChk').checked
+        };
+        saveState();
+      };
+      ['vpToneInput', 'vpMarksInput', 'vpSamplesInput'].forEach(id => document.getElementById(id).oninput = saveVP);
+      document.getElementById('vpIncludeBordaoChk').onchange = saveVP;
+
+      document.getElementById('copyScriptPromptBtn').onclick = () => copyToClipboard(buildScriptPrompt(getCurrentEpisode()));
+      document.getElementById('generateScriptAiBtn').onclick = async () => {
+        const ep = getCurrentEpisode();
+        if (!ep.updatedChapter.trim()) return showToast('Preencha o Episódio Atualizado na Etapa 3 primeiro.', 'warm');
+        if (!getGeminiKey()) {
+          copyToClipboard(buildScriptPrompt(ep));
+          showToast('Prompt de roteiro copiado! Ou ative sua chave gratuita em ✨ IA do Estúdio.', 'warm');
+          document.getElementById('aiModal').classList.remove('hidden');
+          return;
+        }
+        const btn = document.getElementById('generateScriptAiBtn');
+        setBtnLoading(btn, true, '🎙️ Gerar Roteiro no Meu Jeito de Falar');
+        try {
+          const text = await callGeminiAPI(buildScriptPrompt(ep), 'Você é um roteirista de podcasts especializado em fala natural brasileira.');
+          ep.scriptText = text.trim();
+          if (['Planejado', 'Auditando'].includes(ep.status)) ep.status = 'Roteiro';
+          document.getElementById('scriptTextInput').value = ep.scriptText;
+          updateWordMetrics(); syncTeleprompterContent(); renderBlocksMode(); saveState(); renderSidebar(); switchStep(4);
+          showToast('Roteiro gerado no seu jeito de falar!');
+        } catch (err) { showToast(`Erro na IA: ${err.message}`, 'error'); }
+        finally { setBtnLoading(btn, false, '🎙️ Gerar Roteiro no Meu Jeito de Falar'); }
+      };
+
+      // Etapa 4: Transcrever Trecho & Adaptar Roteiro
+      let step4Rec = null, step4RecActive = false, pendingAdaptedScript = null, prevScriptBackup = null;
+      document.getElementById('step4MicBtn').onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return showToast('Transcrição por voz indisponível neste navegador. Cole o texto manualmente.', 'warm');
+        const btn = document.getElementById('step4MicBtn'), st = document.getElementById('step4MicStatus');
+        if (step4RecActive) {
+          step4RecActive = false; try { step4Rec.stop(); } catch {}
+          btn.innerHTML = '<span>🎤 Falar Trecho Agora</span>'; btn.className = 'px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5';
+          st.textContent = 'Transcrição encerrada. Agora clique em "Adaptar Roteiro com o que Surgiu".';
+          return;
+        }
+        step4Rec = new SR(); step4Rec.lang = 'pt-BR'; step4Rec.continuous = true; step4Rec.interimResults = true;
+        const ta = document.getElementById('step4SpokenInput');
+        let baseText = ta.value.trim() ? ta.value.trim() + ' ' : '';
+        step4Rec.onresult = e => {
+          let fin = '', inter = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' ';
+            else inter += e.results[i][0].transcript;
+          }
+          if (fin) baseText += fin;
+          ta.value = (baseText + inter).trim();
+        };
+        step4Rec.onend = () => { if (step4RecActive) { try { step4Rec.start(); } catch {} } };
+        step4Rec.start(); step4RecActive = true;
+        btn.innerHTML = '<span>■ Parar Microfone</span>'; btn.className = 'px-3.5 py-2 rounded-xl bg-ink-black text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5';
+        st.textContent = '🔴 Ouvindo em português... fale naturalmente como explicaria esse trecho.';
+      };
+
+      document.getElementById('step4SaveCutBtn').onclick = () => {
+        const txt = document.getElementById('step4SpokenInput').value.trim();
+        if (!txt) return showToast('Fale ou cole um trecho primeiro.', 'warm');
+        const ep = getCurrentEpisode();
+        ep.reels.unshift({ id: `cut-${Date.now()}`, title: 'Fala natural da oficina', format: 'Mito vs. Realidade', hook: txt.slice(0, 90), visualAction: '', script: txt, caption: '#esverdeando #sustentabilidade', igStatus: 'Ideia', ttStatus: 'Ideia' });
+        saveState(); renderReels(ep); showToast('Salvo como ideia de corte na Aba 4!');
+      };
+
+      document.getElementById('step4AdaptAiBtn').onclick = async () => {
+        const ep = getCurrentEpisode();
+        const spoken = document.getElementById('step4SpokenInput').value.trim();
+        if (!spoken) return showToast('Fale ou cole o trecho transcrito primeiro.', 'warm');
+        const scope = document.getElementById('step4TestScopeSelect').value;
+        const prompt = `Compare o ROTEIRO ATUAL com a FALA ESPONTÂNEA da Martha abaixo (${scope === 'trecho' ? 'ela testou apenas um trecho específico' : 'ela testou o roteiro todo'}).\n\nIncorpore as boas ideias, exemplos e o jeito natural que ela falou mantendo a precisão científica e as marcações [PAUSA], [ÊNFASE], [BORDÃO].\nRetorne APENAS um JSON válido:\n{"summary": "Resumo em 2 frases do que foi incorporado/melhorado", "adaptedScript": "Roteiro completo já adaptado"}\n\nROTEIRO ATUAL:\n${ep.scriptText}\n\nFALA ESPONTÂNEA:\n${spoken}`;
+        if (!getGeminiKey()) { copyToClipboard(prompt); showToast('Prompt de adaptação copiado! Ative a IA no topo para aplicar direto.', 'warm'); return; }
+        const btn = document.getElementById('step4AdaptAiBtn');
+        setBtnLoading(btn, true, '🪄 Adaptar Roteiro com o que Surgiu');
+        try {
+          const res = await callGeminiAPI(prompt, 'Você é um editor de roteiros de podcast.', true);
+          pendingAdaptedScript = res.adaptedScript || ep.scriptText;
+          document.getElementById('step4AdaptSummaryText').textContent = res.summary || 'Roteiro adaptado com sua fala natural.';
+          document.getElementById('step4AdaptResultBox').classList.remove('hidden');
+        } catch (err) { showToast(`Erro na IA: ${err.message}`, 'error'); }
+        finally { setBtnLoading(btn, false, '🪄 Adaptar Roteiro com o que Surgiu'); }
+      };
+
+      document.getElementById('step4ApplyAdaptBtn').onclick = () => {
+        if (!pendingAdaptedScript) return;
+        const ep = getCurrentEpisode();
+        prevScriptBackup = ep.scriptText;
+        ep.scriptText = pendingAdaptedScript;
+        document.getElementById('scriptTextInput').value = ep.scriptText;
+        document.getElementById('step4AdaptResultBox').classList.add('hidden');
+        document.getElementById('undoScriptAdaptBtn').classList.remove('hidden');
+        updateWordMetrics(); syncTeleprompterContent(); renderBlocksMode(); saveState();
+        showToast('Roteiro atualizado! Você pode desfazer em 1 clique.');
+      };
+      document.getElementById('step4DiscardAdaptBtn').onclick = () => { pendingAdaptedScript = null; document.getElementById('step4AdaptResultBox').classList.add('hidden'); };
+      document.getElementById('undoScriptAdaptBtn').onclick = () => {
+        if (prevScriptBackup === null) return;
+        const ep = getCurrentEpisode(); ep.scriptText = prevScriptBackup; prevScriptBackup = null;
+        document.getElementById('scriptTextInput').value = ep.scriptText;
+        document.getElementById('undoScriptAdaptBtn').classList.add('hidden');
+        updateWordMetrics(); syncTeleprompterContent(); renderBlocksMode(); saveState(); showToast('Adaptação desfeita!');
+      };
+
       const copyRaw = () => { const ep = getCurrentEpisode(); if (!ep.rawChapter.trim()) return showToast('Cole o capítulo cru primeiro.', 'warm'); ep.updatedChapter = ep.rawChapter; document.getElementById('updatedChapterInput').value = ep.updatedChapter; saveState(); switchStep(3); showToast('Copiado!'); };
       document.getElementById('copyRawToUpdatedBtn').onclick = copyRaw; document.getElementById('copyFromRawIfEmptyBtn').onclick = copyRaw;
-      document.getElementById('addAuditItemBtn').onclick = () => { const inp = document.getElementById('newAuditItemInput'); if (!inp.value.trim()) return; getCurrentEpisode().auditItems.push({ id: `au-${Date.now()}`, text: inp.value.trim(), done: false }); inp.value = ''; saveState(); renderAuditChecklist(getCurrentEpisode()); };
+      document.getElementById('addAuditItemBtn').onclick = () => {
+        const inp = document.getElementById('newAuditItemInput'); if (!inp.value.trim()) return;
+        getCurrentEpisode().auditItems.push({ id: `au-${Date.now()}`, cat: document.getElementById('newAuditCatSelect').value, text: inp.value.trim(), done: true });
+        inp.value = ''; saveState(); renderAuditChecklist(getCurrentEpisode());
+      };
       document.getElementById('updatedChapterInput').oninput = e => { getCurrentEpisode().updatedChapter = e.target.value; saveState(); };
       document.getElementById('scriptTextInput').oninput = e => { getCurrentEpisode().scriptText = e.target.value; updateWordMetrics(); syncTeleprompterContent(); renderBlocksMode(); saveState(); };
       document.querySelectorAll('.insert-tag-btn').forEach(btn => {
@@ -2730,6 +3215,43 @@
       });
 
       // Spotify, Cortes & Capa
+      document.getElementById('generateSpotifyAiBtn').onclick = async () => {
+        const ep = getCurrentEpisode();
+        const base = ep.scriptText || ep.updatedChapter || ep.rawChapter;
+        if (!base.trim()) return showToast('Escreva o roteiro ou capítulo primeiro.', 'warm');
+        const prompt = `Com base no roteiro do episódio "${ep.title}" do podcast Esverdeando, gere a legenda para Spotify em JSON válido:\n{"spotifyTitle": "Ep. ${String(ep.number).padStart(2, '0')} — Título atraente", "spotifyHook": "Pergunta ou gancho forte em 1 frase", "spotifyTopics": "00:00 — Abertura\\n...", "spotifyCta": "Chamada final amigável"}\n\nROTEIRO:\n${base.slice(0, 6000)}`;
+        if (!getGeminiKey()) { copyToClipboard(prompt); showToast('Prompt copiado! Configure sua chave gratuita em ✨ IA do Estúdio.', 'warm'); return; }
+        const btn = document.getElementById('generateSpotifyAiBtn');
+        setBtnLoading(btn, true, '✨ Gerar Legenda com IA');
+        try {
+          const res = await callGeminiAPI(prompt, 'Você escreve descrições envolventes de podcast para o Spotify.', true);
+          if (res.spotifyTitle) ep.spotifyTitle = res.spotifyTitle;
+          if (res.spotifyHook) ep.spotifyHook = res.spotifyHook;
+          if (res.spotifyTopics) ep.spotifyTopics = res.spotifyTopics;
+          if (res.spotifyCta) ep.spotifyCta = res.spotifyCta;
+          saveState(); renderSpotifySection(ep); showToast('Legenda do Spotify gerada!');
+        } catch (err) { showToast(`Erro na IA: ${err.message}`, 'error'); }
+        finally { setBtnLoading(btn, false, '✨ Gerar Legenda com IA'); }
+      };
+
+      document.getElementById('generateCutsAiBtn').onclick = async () => {
+        const ep = getCurrentEpisode();
+        const base = ep.scriptText || ep.updatedChapter || ep.rawChapter;
+        if (!base.trim()) return showToast('Escreva o roteiro ou capítulo primeiro.', 'warm');
+        const prompt = `Sugira 3 ideias de cortes curtos (30–60s) para Instagram Reels e TikTok a partir deste episódio "${ep.title}" do podcast Esverdeando (mostrando o rosto com exemplos visuais). Retorne APENAS JSON válido:\n{"cuts": [{"title": "...", "format": "Mito vs. Realidade", "hook": "...", "visualAction": "...", "script": "...", "caption": "... #esverdeando #sustentabilidade"}]}\n\nROTEIRO:\n${base.slice(0, 6000)}`;
+        if (!getGeminiKey()) { copyToClipboard(prompt); showToast('Prompt de cortes copiado! Configure sua chave gratuita em ✨ IA do Estúdio.', 'warm'); return; }
+        const btn = document.getElementById('generateCutsAiBtn');
+        setBtnLoading(btn, true, '✨ Sugerir 3 Cortes com IA');
+        try {
+          const res = await callGeminiAPI(prompt, 'Você é estrategista de vídeos curtos educativos para Reels e TikTok.', true);
+          if (Array.isArray(res.cuts)) {
+            res.cuts.forEach((c, i) => ep.reels.unshift({ id: `cut-${Date.now()}-${i}`, title: c.title || 'Corte IA', format: c.format || 'Dado em 30s', hook: c.hook || '', visualAction: c.visualAction || '', script: c.script || '', caption: c.caption || '#esverdeando', igStatus: 'Ideia', ttStatus: 'Ideia' }));
+            saveState(); renderReels(ep); showToast('3 cortes sugeridos com IA!');
+          }
+        } catch (err) { showToast(`Erro na IA: ${err.message}`, 'error'); }
+        finally { setBtnLoading(btn, false, '✨ Sugerir 3 Cortes com IA'); }
+      };
+
       document.querySelectorAll('.spotify-tpl-btn').forEach(b => b.onclick = () => { getCurrentEpisode().spotifyTemplate = b.dataset.tpl; saveState(); renderSpotifySection(getCurrentEpisode()); });
       document.getElementById('spotifyTitleInput').oninput = e => { getCurrentEpisode().spotifyTitle = e.target.value; saveState(); renderSpotifySection(getCurrentEpisode()); };
       document.getElementById('spotifyHookInput').oninput = e => { getCurrentEpisode().spotifyHook = e.target.value; saveState(); renderSpotifySection(getCurrentEpisode()); };
@@ -2811,6 +3333,25 @@
       document.getElementById('resetBrandPictogramBtn').onclick = async () => { await dbDelete(STORE_IMAGES, 'brand_pictogram'); await loadBrandAssets(); renderEpisodeCover(getCurrentEpisode()); };
       document.getElementById('resetBrandCoverBtn').onclick = async () => { await dbDelete(STORE_IMAGES, 'brand_main_cover'); await loadBrandAssets(); };
 
+      // Modal IA do Estúdio
+      const am = document.getElementById('aiModal');
+      document.getElementById('openAiModalBtn').onclick = () => {
+        document.getElementById('aiApiKeyInput').value = getGeminiKey();
+        document.getElementById('aiModelSelect').value = getGeminiModel();
+        am.classList.remove('hidden');
+      };
+      document.getElementById('closeAiModalBtn').onclick = () => am.classList.add('hidden');
+      document.getElementById('saveAiKeyBtn').onclick = () => {
+        localStorage.setItem(AI_KEY_STORAGE, document.getElementById('aiApiKeyInput').value.trim());
+        localStorage.setItem(AI_MODEL_STORAGE, document.getElementById('aiModelSelect').value);
+        updateAiStatusUI(); am.classList.add('hidden');
+        showToast(getGeminiKey() ? '✨ IA Gemini ativada neste aparelho!' : 'Modo Raio-X Local ativo.');
+      };
+      document.getElementById('clearAiKeyBtn').onclick = () => {
+        localStorage.removeItem(AI_KEY_STORAGE); document.getElementById('aiApiKeyInput').value = '';
+        updateAiStatusUI(); showToast('Chave removida deste aparelho.');
+      };
+
       window.addEventListener('resize', () => { if (state.activeTab === 'estudio' && state.activeSubtab === 'editor') drawWaveform(); });
     }
 
@@ -2820,6 +3361,7 @@
       await initDB();
       await checkRecoveryBackup();
       await loadBrandAssets();
+      updateAiStatusUI();
       renderPaletteSwatches();
       renderStatusPills();
       renderSidebar();
