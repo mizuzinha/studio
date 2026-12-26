@@ -1,1148 +1,198 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0F3D22" />
-  <title>Esverdeando — Estúdio</title>
-
-  <!-- Google Fonts: Bricolage Grotesque, Anton, Archivo Black, DM Sans e JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-
-  <style>
-    /* ==========================================================================
-       IDENTIDADE VISUAL OFICIAL — @ESVERDEANDO (Editorial Risografia + Estúdio)
-       ========================================================================== */
-    :root {
-      /* Bases (60%) */
-      --esv-papel: #F5F2E8;
-      --esv-carvao: #1A2618;
-      --esv-carvao-elev: #223020;
-
-      /* Protagonista Verde (30%) */
-      --esv-floresta: #0F3D22;
-      --esv-esmeralda: #57B86A;
-      --esv-broto: #A8E05F;
-
-      /* Apoio Planeta & Dados Técnicos (10%) */
-      --esv-teal: #3D9FA0;
-      --esv-borda: rgba(245, 242, 232, 0.14);
-
-      /* Alertas funcionais (uso EXCLUSIVO para áudio/auditoria) */
-      --esv-rec: #E85D2A;
-      --esv-aviso: #F2C14E;
-
-      /* Aliases compatíveis com o layout */
-      --bg: var(--esv-papel);
-      --card: #FFFDF7;
-      --primary: #159A47;
-      --ocean: var(--esv-teal);
-      --ink-green: var(--esv-floresta);
-      --ink-black: #161816;
-      --warm: var(--esv-rec);
-      --sun: var(--esv-aviso);
-      --muted: #4C5C52;
-      --border: #DDD6C4;
-      --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 61, 34, 0.06);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      height: 100dvh;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--esv-papel);
-      color: var(--ink-black);
-      -webkit-font-smoothing: antialiased;
-      background-image: radial-gradient(rgba(15, 61, 34, 0.05) 1px, transparent 0);
-      background-size: 16px 16px;
-    }
-
-    /* Overlay sutil de grão de papel / risografia (sem bloquear cliques) */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 60;
-      opacity: 0.05;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    .font-display { font-family: 'Bricolage Grotesque', 'Anton', sans-serif; letter-spacing: -0.01em; }
-    .font-label { font-family: 'Archivo Black', sans-serif; }
-    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-
-    .esverdeando-wordmark {
-      font-family: 'Bricolage Grotesque', 'Anton', sans-serif;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      background: linear-gradient(90deg, #161816 0%, #0F3D22 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    /* Layout Principal */
-    .app-shell {
-      display: flex;
-      height: 100dvh;
-      width: 100%;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 280px;
-      flex-shrink: 0;
-      background: var(--esv-floresta);
-      color: var(--esv-papel);
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--esv-borda);
-      z-index: 40;
-      transition: transform 0.25s ease;
-    }
-
-    .sidebar-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--esv-borda);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-logo-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(245, 242, 232, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .brand-logo-box img, .brand-logo-box svg {
-      width: 32px;
-      height: 32px;
-      object-fit: contain;
-    }
-
-    .sidebar-title {
-      font-family: 'Bricolage Grotesque', sans-serif;
-      font-weight: 800;
-      font-size: 18px;
-      color: var(--esv-papel);
-      line-height: 1.1;
-    }
-
-    .sidebar-sub {
-      font-size: 11px;
-      color: var(--esv-broto);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .sidebar-actions {
-      padding: 12px;
-      border-bottom: 1px solid var(--esv-borda);
-    }
-
-    .ep-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .ep-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 1px solid transparent;
-      color: rgba(245, 242, 232, 0.86);
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-
-    .ep-item:hover {
-      background: rgba(245, 242, 232, 0.08);
-    }
-
-    .ep-item.active {
-      background: var(--esv-carvao-elev);
-      border-color: var(--esv-broto);
-      color: var(--esv-papel);
-    }
-
-    .ep-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(168, 224, 95, 0.15);
-      color: var(--esv-broto);
-      padding: 2px 6px;
-      border-radius: 6px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .ep-name {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .ep-status {
-      font-size: 11px;
-      color: rgba(245, 242, 232, 0.55);
-      margin-top: 2px;
-    }
-
-    /* Main Content */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: 100dvh;
-    }
-
-    .topbar {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .menu-btn {
-      display: none;
-      background: var(--esv-papel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    .current-ep-title {
-      font-family: 'Bricolage Grotesque', sans-serif;
-      font-weight: 800;
-      font-size: 17px;
-      color: var(--ink-green);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    /* Tabs */
-    .tabs-bar {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 0 18px;
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      flex-shrink: 0;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover { color: var(--ink-green); }
-    .tab-btn.active {
-      color: var(--ink-green);
-      border-bottom-color: var(--esv-esmeralda);
-    }
-
-    /* Workspace Scroll */
-    .workspace {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
-
-    .tab-panel { display: none; max-width: 1180px; margin: 0 auto; }
-    .tab-panel.active { display: block; }
-
-    /* Cards & Controls */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-family: 'Bricolage Grotesque', sans-serif;
-      font-weight: 800;
-      font-size: 16px;
-      color: var(--ink-green);
-      margin: 0 0 6px 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 14px 0;
-      line-height: 1.5;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink-black);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .btn:hover { background: var(--esv-papel); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--esv-esmeralda);
-      border-color: var(--esv-floresta);
-      color: #0B2514;
-    }
-    .btn-primary:hover { background: #4ca95e; }
-
-    .btn-dark {
-      background: var(--esv-floresta);
-      border-color: var(--esv-floresta);
-      color: var(--esv-papel);
-    }
-    .btn-dark:hover { background: #144d2b; }
-
-    .btn-rec {
-      background: var(--esv-rec);
-      border-color: #b84218;
-      color: #fff;
-    }
-    .btn-rec:hover { background: #d45020; }
-
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-full { width: 100%; }
-
-    /* Inputs */
-    textarea, input[type="text"], input[type="password"], select {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink-black);
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      line-height: 1.5;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    textarea:focus, input:focus, select:focus {
-      border-color: var(--esv-esmeralda);
-      box-shadow: 0 0 0 3px rgba(87, 184, 106, 0.18);
-    }
-
-    textarea.code-area { min-height: 220px; resize: vertical; }
-
-    /* Stepper (Etapas 1-4) */
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .step-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.15s ease;
-    }
-
-    .step-btn.active {
-      background: var(--esv-floresta);
-      border-color: var(--esv-floresta);
-      color: var(--esv-papel);
-    }
-
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--esv-papel);
-      color: var(--esv-floresta);
-      font-weight: 800;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .step-btn.active .step-num {
-      background: var(--esv-broto);
-      color: var(--esv-floresta);
-    }
-
-    .step-label { font-size: 12px; font-weight: 700; line-height: 1.2; }
-
-    /* Audit Cards */
-    .audit-item {
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--esv-aviso);
-      background: #FFFDF7;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .audit-item.cat-jargao { border-left-color: var(--esv-teal); }
-    .audit-item.cat-gancho { border-left-color: var(--esv-esmeralda); }
-
-    .audit-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(15, 61, 34, 0.08);
-      color: var(--esv-floresta);
-    }
-
-    .badge-ok { background: rgba(87, 184, 106, 0.22); color: #0B3A1D; }
-    .badge-warn { background: rgba(242, 193, 78, 0.3); color: #5C4305; }
-    .badge-teal { background: rgba(61, 159, 160, 0.2); color: #124C4D; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-
-    /* Teleprompter */
-    .teleprompter-box {
-      background: var(--esv-carvao);
-      color: var(--esv-papel);
-      border-radius: 14px;
-      padding: 20px;
-      min-height: 240px;
-      max-height: 360px;
-      overflow-y: auto;
-      font-size: 22px;
-      line-height: 1.55;
-      border: 1px solid var(--esv-borda);
-    }
-
-    .teleprompter-box .marker-tag {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      background: rgba(61, 159, 160, 0.25);
-      color: var(--esv-broto);
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin: 0 3px;
-      vertical-align: middle;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(26, 38, 24, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 90dvh;
-      overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
-    }
-
-    /* Toasts */
-    #toastContainer {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 340px;
-    }
-
-    .toast {
-      background: var(--esv-floresta);
-      color: var(--esv-papel);
-      border: 1px solid var(--esv-broto);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    }
-
-    .toast.error { background: #6b1d12; border-color: var(--esv-rec); }
-
-    /* Responsive */
-    @media (max-width: 900px) {
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        transform: translateX(-100%);
-      }
-      .sidebar.open { transform: translateX(0); }
-      .menu-btn { display: inline-flex; }
-      .stepper { grid-template-columns: 1fr 1fr; }
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="brand-row">
-          <div class="brand-logo-box" id="sidebarLogoBox"></div>
-          <div>
-            <div class="sidebar-title">ESVERDEANDO</div>
-            <div class="sidebar-sub">Estúdio de Podcast</div>
-          </div>
-        </div>
-        <button class="btn btn-sm" style="background:transparent;color:#F5F2E8;border-color:rgba(245,242,232,0.2);" id="closeSidebarBtn" title="Fechar menu">✕</button>
-      </div>
-      <div class="sidebar-actions">
-        <button class="btn btn-primary btn-full" id="newEpisodeBtn">+ Novo Episódio</button>
-      </div>
-      <div class="ep-list" id="episodeList"></div>
-    </aside>
-
-    <!-- Main Area -->
-    <main class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-btn" id="openSidebarBtn" aria-label="Abrir episódios">☰</button>
-          <span class="esverdeando-wordmark" style="font-size:20px;">ESVERDEANDO</span>
-          <span style="color:var(--border);">|</span>
-          <div class="current-ep-title" id="currentEpTitle">Ep. 1 — Fundamentos da Sustentabilidade</div>
-        </div>
-        <div class="topbar-right">
-          <button class="btn btn-sm" id="openAiModalBtn">
-            <span id="aiStatusDot">●</span> ✨ IA do Estúdio
-          </button>
-          <button class="btn btn-sm" id="exportBackupBtn" title="Baixar backup dos episódios">💾 Backup</button>
-        </div>
-      </header>
-
+<!-- ... existing code ... -->
       <nav class="tabs-bar" id="tabsBar">
         <button class="tab-btn active" data-tab="oficina">1. Capítulo &amp; Roteiro</button>
-        <button class="tab-btn" data-tab="gravar">2. Teleprompter &amp; Gravação</button>
+        <button class="tab-btn" data-tab="gravar">2. Gravar &amp; Editar Áudio</button>
         <button class="tab-btn" data-tab="spotify">3. Legenda Spotify</button>
         <button class="tab-btn" data-tab="cortes">4. Cortes Reels &amp; TikTok</button>
-        <button class="tab-btn" data-tab="capa">5. Capa do Episódio</button>
+        <button class="tab-btn" data-tab="capa">5. Previews (Capa &amp; Legenda)</button>
       </nav>
-
-      <div class="workspace">
-        <!-- ABA 1: OFICINA EM 4 ETAPAS -->
-        <section class="tab-panel active" id="tab-oficina">
-          <div class="stepper" id="oficinaStepper">
-            <button class="step-btn active" data-step="1">
-              <span class="step-num">1</span>
-              <span class="step-label">Capítulo Cru</span>
-            </button>
-            <button class="step-btn" data-step="2">
-              <span class="step-num">2</span>
-              <span class="step-label">Auditoria 2026</span>
-            </button>
-            <button class="step-btn" data-step="3">
-              <span class="step-num">3</span>
-              <span class="step-label">Capítulo Atualizado</span>
-            </button>
-            <button class="step-btn" data-step="4">
-              <span class="step-num">4</span>
-              <span class="step-label">Roteiro Falado</span>
-            </button>
-          </div>
-
-          <!-- Etapa 1 -->
-          <div class="step-view" id="stepView-1">
-            <div class="card">
-              <div class="row-between" style="margin-bottom:8px;">
-                <h2 class="card-title">Etapa 1 — Cole o texto cru do capítulo</h2>
-                <div class="row">
-                  <button class="btn btn-sm" id="loadSampleBtn">📄 Carregar Exemplo (Ep. 1)</button>
-                  <button class="btn btn-sm" id="cleanPdfBtn">🧹 Limpar Quebras de PDF</button>
-                </div>
-              </div>
-              <p class="card-desc">Cole o capítulo do seu TCC ou rascunho. Depois clique em analisar para gerar a lista de auditoria (dados de 2024 → 2026, citações ABNT, jargões e oportunidades de gancho).</p>
+<!-- ... existing code ... -->
               <textarea id="rawChapterInput" class="code-area" placeholder="Cole aqui o texto cru do capítulo..."></textarea>
               <div class="row-between" style="margin-top:12px;">
                 <span class="badge" id="rawStats">0 palavras</span>
-                <button class="btn btn-primary" id="analyzeBtn">🔍 Analisar e Auditar Texto (2026) →</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Etapa 2 -->
-          <div class="step-view" id="stepView-2" style="display:none;">
-            <div class="card">
-              <div class="row-between" style="margin-bottom:8px;">
-                <h2 class="card-title">Etapa 2 — Auditoria &amp; Atualizações para 2026</h2>
                 <div class="row">
-                  <button class="btn btn-sm" id="addAuditNoteBtn">+ Nota Manual</button>
-                  <button class="btn btn-sm" id="copyAuditPromptBtn">📋 Copiar Prompt</button>
+                  <button class="btn" id="analyzeBtn">🔍 Só Auditar (Etapa 2)</button>
+                  <button class="btn btn-primary" id="runAllGeminiBtn">🚀 Rodar Pacote Completo (Atualizado + Roteiro + Spotify + Cortes)</button>
                 </div>
               </div>
-              <p class="card-desc">Marque os itens que você quer aplicar automaticamente ao gerar o capítulo atualizado. Se sua chave Gemini estiver ativa, a análise usa IA; caso contrário, usa o Raio-X Local.</p>
-              <div id="auditItemsContainer"></div>
-              <div class="row-between" style="margin-top:14px;">
-                <button class="btn" data-goto-step="1">← Voltar ao Capítulo Cru</button>
-                <button class="btn btn-primary" id="generateUpdatedBtn">✨ Gerar Capítulo Atualizado →</button>
-              </div>
             </div>
           </div>
-
-          <!-- Etapa 3 -->
-          <div class="step-view" id="stepView-3" style="display:none;">
-            <div class="card">
-              <div class="row-between" style="margin-bottom:8px;">
-                <h2 class="card-title">Etapa 3 — Capítulo Atualizado &amp; DNA de Voz</h2>
-                <span class="badge badge-ok" id="updatedStats">0 palavras</span>
-              </div>
-              <p class="card-desc">Revise o texto atualizado antes de transformar em roteiro falado no seu estilo natural.</p>
-              <textarea id="updatedChapterInput" class="code-area" placeholder="O capítulo atualizado aparecerá aqui..."></textarea>
-            </div>
-
-            <div class="card">
-              <h3 class="card-title">🗣️ Meu Jeito de Falar (DNA de Voz — salvo para todos os episódios)</h3>
-              <p class="card-desc">Esse perfil orienta a geração do roteiro em todos os episódios.</p>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Bordão oficial de abertura:</label>
-              <input type="text" id="voiceCatchphrase" style="margin-bottom:10px;" />
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Estilo e tom:</label>
-              <textarea id="voiceTone" style="min-height:84px;"></textarea>
-              <div class="row-between" style="margin-top:14px;">
-                <button class="btn" data-goto-step="2">← Voltar à Auditoria</button>
-                <button class="btn btn-primary" id="generateScriptBtn">✍️ Gerar Roteiro no Meu Jeito de Falar →</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Etapa 4 -->
-          <div class="step-view" id="stepView-4" style="display:none;">
-            <div class="card">
-              <div class="row-between" style="margin-bottom:8px;">
-                <h2 class="card-title">Etapa 4 — Roteiro Adaptado para Gravação</h2>
-                <div class="row">
-                  <button class="btn btn-sm" data-insert-tag="[BORDÃO]">+ [BORDÃO]</button>
-                  <button class="btn btn-sm" data-insert-tag="[PAUSA]">+ [PAUSA]</button>
-                  <button class="btn btn-sm" data-insert-tag="[ÊNFASE]">+ [ÊNFASE]</button>
-                  <button class="btn btn-sm" data-insert-tag="[VINHETA]">+ [VINHETA]</button>
-                </div>
-              </div>
-              <textarea id="scriptInput" class="code-area" style="min-height:280px;" placeholder="Seu roteiro adaptado aparecerá aqui..."></textarea>
+<!-- ... existing code ... -->
               <div class="row-between" style="margin-top:12px;">
                 <span class="badge" id="scriptStats">0 palavras • ~0 min</span>
-                <button class="btn btn-dark" id="goToRecordBtn">🚀 Ir para Teleprompter &amp; Gravação →</button>
+                <div class="row">
+                  <button class="btn" id="polishSpeechBtn">🪄 Arrumar falas pro meu jeito (Gemini)</button>
+                  <button class="btn btn-dark" id="goToRecordBtn">🚀 Ir para Gravação &amp; Edição →</button>
+                </div>
               </div>
             </div>
-
-            <div class="card">
-              <h3 class="card-title">🎙️ Transcrever Trecho &amp; Adaptar pela Fala Natural</h3>
-              <p class="card-desc">Fale em voz alta como você explicaria um trecho do seu jeito e incorpore ao roteiro para não perder boas ideias.</p>
-              <div class="row" style="margin-bottom:8px;">
-                <button class="btn btn-rec btn-sm" id="voiceSnippetBtn">🎙️ Iniciar Transcrição (pt-BR)</button>
-                <button class="btn btn-sm" id="adaptWithSnippetBtn">🪄 Incorporar no Roteiro</button>
-                <button class="btn btn-sm" id="undoScriptBtn" disabled>↩️ Desfazer</button>
-              </div>
-              <textarea id="snippetTranscriptInput" style="min-height:90px;" placeholder="A transcrição ao vivo do seu trecho aparecerá aqui (ou digite/cole manualmente)..."></textarea>
-            </div>
-          </div>
-        </section>
-
-        <!-- ABA 2: TELEPROMPTER & GRAVAÇÃO -->
-        <section class="tab-panel" id="tab-gravar">
-          <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
-              <h2 class="card-title">Teleprompter &amp; Gravação</h2>
-              <div class="row">
-                <button class="btn btn-sm" id="tpStartScrollBtn">▶ Rolar Texto</button>
-                <button class="btn btn-sm" id="tpResetScrollBtn">↺ Topo</button>
-                <label class="badge" style="cursor:pointer;">
-                  Velocidade:
-                  <input type="range" id="tpSpeed" min="1" max="10" value="3" style="width:80px;margin-left:6px;" />
-                </label>
-                <label class="badge" style="cursor:pointer;">
-                  Fonte:
-                  <input type="range" id="tpFontSize" min="16" max="42" value="22" style="width:80px;margin-left:6px;" />
-                </label>
-              </div>
-            </div>
-            <div class="teleprompter-box" id="teleprompterBox"></div>
-          </div>
-
-          <div class="card">
-            <div class="row-between" style="margin-bottom:12px;">
-              <div class="row">
-                <button class="btn btn-rec" id="recordBtn">● Gravar Áudio</button>
-                <button class="btn" id="stopRecordBtn" disabled>■ Parar</button>
-                <button class="btn" id="markErrorBtn" disabled>⚑ Marcar Erro (-2s)</button>
-              </div>
-              <div class="font-mono" id="recTimer" style="font-size:20px;font-weight:700;color:var(--ink-green);">00:00</div>
-            </div>
+<!-- ... existing code ... -->
             <div id="audioPreviewArea" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
               <audio id="recordedAudio" controls style="width:100%;margin-bottom:10px;"></audio>
               <div class="row-between">
                 <div class="row" id="errorMarkersList"></div>
-                <a class="btn btn-primary btn-sm" id="downloadAudioBtn" download="esverdeando-ep.webm">⬇️ Baixar Áudio</a>
+                <a class="btn btn-primary btn-sm" id="downloadAudioBtn" download="esverdeando-ep.webm">⬇️ Baixar Áudio Bruto</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <h2 class="card-title">✂️ Editor de Áudio (Voltar após enhance/ruído e cortar pausas)</h2>
+              <div class="row">
+                <input type="file" id="importAudioInput" accept="audio/*" style="display:none;" />
+                <button class="btn btn-sm" id="importAudioBtn">📂 Subir Áudio (ex: pós-Enhance)</button>
+                <button class="btn btn-sm" id="cutSelectionBtn" disabled>✂️ Cortar Seleção</button>
+                <button class="btn btn-sm" id="autoPauseCutBtn" disabled>🧹 Cortar Pausas Longas</button>
+                <button class="btn btn-sm" id="undoAudioBtn" disabled>↩️ Desfazer</button>
+                <button class="btn btn-primary btn-sm" id="exportWavBtn" disabled>⬇️ Exportar WAV</button>
+              </div>
+            </div>
+            <p class="card-desc">Arraste na forma de onda para selecionar um trecho ou pausa. As bandeirinhas marcadas durante a gravação aparecem em laranja para você pular direto no erro. Todos os cortes usam emenda suave (10ms) para evitar estalos.</p>
+            <div style="background:var(--esv-carvao);border-radius:12px;padding:12px;border:1px solid var(--esv-borda);">
+              <canvas id="waveCanvas" width="1000" height="150" style="width:100%;height:140px;display:block;cursor:crosshair;border-radius:8px;"></canvas>
+              <div class="row-between" style="margin-top:8px;color:var(--esv-papel);font-size:12px;">
+                <div class="row">
+                  <button class="btn btn-sm" id="playEditedBtn" disabled>▶ Ouvir Editado</button>
+                  <button class="btn btn-sm" id="stopEditedBtn" disabled>■ Parar</button>
+                  <span id="editorInfo">Nenhum áudio carregado no editor ainda.</span>
+                </div>
+                <span class="font-mono" id="selectionInfo">Seleção: nenhuma</span>
               </div>
             </div>
           </div>
         </section>
-
-        <!-- ABA 3: LEGENDA SPOTIFY -->
-        <section class="tab-panel" id="tab-spotify">
-          <div class="card">
-            <div class="row-between" style="margin-bottom:8px;">
-              <h2 class="card-title">Descrição / Legenda do Spotify &amp; Fontes</h2>
-              <button class="btn btn-sm" id="copySpotifyBtn">📋 Copiar Descrição</button>
-            </div>
-            <textarea id="spotifyDescInput" class="code-area" style="min-height:180px;" placeholder="Resumo atrativo para o Spotify..."></textarea>
-            <label style="font-size:12px;font-weight:700;display:block;margin:12px 0 4px;">Fontes &amp; Links do Episódio (um por linha):</label>
-            <textarea id="spotifySourcesInput" style="min-height:100px;" placeholder="https://..."></textarea>
-          </div>
-        </section>
-
-        <!-- ABA 4: CORTES REELS & TIKTOK -->
-        <section class="tab-panel" id="tab-cortes">
-          <div class="card">
-            <div class="row-between" style="margin-bottom:8px;">
-              <h2 class="card-title">Planejador de Cortes (Instagram Reels &amp; TikTok)</h2>
-              <button class="btn btn-primary btn-sm" id="addClipBtn">+ Adicionar Corte</button>
-            </div>
-            <div id="clipsContainer"></div>
-          </div>
-        </section>
-
-        <!-- ABA 5: CAPA DO EPISÓDIO -->
+<!-- ... existing code ... -->
+        <!-- ABA 5: CAPA & PREVIEWS (SPOTIFY, REELS, TIKTOK) -->
         <section class="tab-panel" id="tab-capa">
-          <div class="grid-2">
-            <div class="card">
-              <h2 class="card-title">Capa do Episódio (PNG 1500×1500)</h2>
-              <p class="card-desc">Envie sua arte quadrada e baixe pronta com o selo oficial Play + Floresta aplicado no canto.</p>
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Subir imagem quadrada:</label>
-              <input type="file" id="coverFileInput" accept="image/*" style="margin-bottom:12px;" />
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Posição do Selo Play + Floresta:</label>
-              <select id="badgeCornerSelect" style="margin-bottom:12px;">
-                <option value="br">Canto Inferior Direito</option>
-                <option value="tr">Canto Superior Direito</option>
-                <option value="bl">Canto Inferior Esquerdo</option>
-                <option value="tl">Canto Superior Esquerdo</option>
-              </select>
-              <button class="btn btn-primary btn-full" id="downloadCoverBtn">⬇️ Baixar Capa PNG (1500×1500)</button>
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <h2 class="card-title">Upload da Capa do Episódio &amp; Previews</h2>
+                <p class="card-desc" style="margin-bottom:0;">Suba a capa que você criou para visualizar instantaneamente como ela e a legenda vão aparecer no Spotify, no Instagram Reels e no TikTok.</p>
+              </div>
+              <div class="row">
+                <input type="file" id="coverFileInput" accept="image/*" style="max-width:260px;" />
+              </div>
             </div>
-            <div class="card" style="display:flex;align-items:center;justify-content:center;background:var(--esv-carvao);">
-              <canvas id="coverCanvas" width="600" height="600" style="width:100%;max-width:360px;height:auto;border-radius:12px;background:#F5F2E8;"></canvas>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+            <!-- Preview Spotify -->
+            <div class="card" style="background:#121212;color:#fff;border-color:#2a2a2a;">
+              <div style="font-size:11px;font-weight:700;color:#1DB954;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;">● Preview Spotify</div>
+              <div style="aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#222;margin-bottom:12px;display:flex;align-items:center;justify-content:center;">
+                <img id="prevSpotifyImg" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Capa Spotify" />
+                <span id="prevSpotifyEmpty" style="font-size:12px;color:#888;">Suba a capa acima</span>
+              </div>
+              <div style="font-size:15px;font-weight:700;margin-bottom:4px;" id="prevSpotifyTitle">Ep. 1 — Fundamentos da Sustentabilidade</div>
+              <div style="font-size:11px;color:#b3b3b3;margin-bottom:8px;">Esverdeando Podcast</div>
+              <div style="font-size:12px;color:#d6d6d6;line-height:1.45;max-height:110px;overflow-y:auto;" id="prevSpotifyDesc">A legenda da Aba 3 aparece aqui...</div>
+            </div>
+
+            <!-- Preview Instagram Reels -->
+            <div class="card" style="background:#000;color:#fff;border-color:#2a2a2a;padding:12px;">
+              <div style="font-size:11px;font-weight:700;color:#FFB2B5;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">● Preview Instagram Reels</div>
+              <div style="position:relative;aspect-ratio:9/16;max-height:420px;margin:0 auto;border-radius:12px;overflow:hidden;background:#1A2618;">
+                <img id="prevReelsImg" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Preview Reels" />
+                <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0) 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:4px;">@esverdeando</div>
+                  <div style="font-size:12px;line-height:1.35;color:#f1f1f1;" id="prevReelsCaption">O primeiro corte da Aba 4 aparece aqui...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview TikTok -->
+            <div class="card" style="background:#000;color:#fff;border-color:#2a2a2a;padding:12px;">
+              <div style="font-size:11px;font-weight:700;color:#3D9FA0;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">● Preview TikTok</div>
+              <div style="position:relative;aspect-ratio:9/16;max-height:420px;margin:0 auto;border-radius:12px;overflow:hidden;background:#0F3D22;">
+                <img id="prevTikTokImg" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Preview TikTok" />
+                <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0) 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;">
+                  <div style="font-size:12px;font-weight:700;margin-bottom:4px;">@esverdeando</div>
+                  <div style="font-size:12px;line-height:1.35;color:#f1f1f1;" id="prevTikTokCaption">A legenda do corte e hashtags aparecem aqui...</div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
       </div>
     </main>
   </div>
-
-  <!-- Modal IA Gemini -->
-  <div class="modal-backdrop" id="aiModal">
-    <div class="modal-box">
-      <div class="row-between" style="margin-bottom:10px;">
-        <h2 class="card-title" style="margin:0;">✨ Configurar IA do Estúdio (Gemini Grátis)</h2>
-        <button class="btn btn-sm" id="closeAiModalBtn">✕</button>
-      </div>
-      <p class="card-desc">Cole sua chave gratuita do Google AI Studio. Ela fica salva <strong>apenas no seu navegador</strong> (localStorage). Sem chave, o estúdio usa o Raio-X Local offline.</p>
-      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Chave da API Gemini:</label>
-      <input type="password" id="geminiKeyInput" placeholder="AIza..." style="margin-bottom:10px;" />
-      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Modelo:</label>
-      <select id="geminiModelSelect" style="margin-bottom:12px;">
-        <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado)</option>
-        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-      </select>
-      <div id="aiTestOutput" style="font-size:12px;margin-bottom:12px;color:var(--muted);"></div>
-      <div class="row-between">
-        <button class="btn btn-sm" id="testAiBtn">🔌 Testar Conexão</button>
-        <div class="row">
-          <button class="btn btn-sm" id="clearAiKeyBtn">Limpar Chave</button>
-          <button class="btn btn-primary btn-sm" id="saveAiBtn">Salvar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toastContainer"></div>
-
-  <script>
-    (function () {
-      'use strict';
-
-      var STORAGE_KEY = 'esverdeando_studio_v2';
-      var AI_KEY_STORAGE = 'esverdeando_gemini_key';
-      var AI_MODEL_STORAGE = 'esverdeando_gemini_model';
-      var DEFAULT_CATCHPHRASE = 'Mais um episódio de Esverdeando, onde eu explico alguns conceitos de sustentabilidade para a gente tentar deixar o planeta mais verde!';
-      var DEFAULT_TONE = 'Leve, curiosa, acessível e não-alarmista, explicando para quem está fora da bolha ambiental. Use perguntas diretas ao ouvinte ("Mas como isso funciona?"), analogias simples do dia a dia e evite tom de aula acadêmica.';
-
-      var SAMPLE_EP1 = 'A sustentabilidade é um conceito que tem raízes profundas na história da humanidade. No século XX, o Relatório Brundtland definiu: “Desenvolvimento sustentável significa suprir as necessidades do presente sem afetar a habilidade das gerações futuras de suprirem as próprias necessidades” (COMISSÃO MUNDIAL SOBRE MEIO AMBIENTE E DESENVOLVIMENTO, 1987).\n\nHoje, em 2024, como engenheira ambiental em formação, vejo que a quantidade de seres humanos está se aproximando dos 8 bilhões muito rápido. A partir de 1850, a Revolução Industrial levou a um aumento exponencial na produção e consumo, na perda de floresta tropical, no uso de água e na emissão de Gases de Efeito Estufa.\n\nFrase para o podcast: “Resumindo, estamos destruindo florestas, transpondo rios, poluindo o mundo com agrotóxicos e gerando Gases de Efeito Estufa fazendo isso, tudo exponencialmente.”';
-
-      var INITIAL_EPISODES = [
-        'Fundamentos da Sustentabilidade',
-        'Crescimento Exponencial do Consumo',
-        'Tempo e Clima',
-        'O Aquecimento Global',
-        'A Curva de Keeling',
-        'Consequências do Aquecimento Global',
-        'Energia e Transição Energética',
-        'Impactos Climáticos Extremos',
-        'Pontos de Inflexão Climáticos',
-        'Biodiversidade: Espécies e Ecossistemas',
-        'Biodiversidade: Cadeia Alimentar',
-        'O Branqueamento dos Recifes de Corais',
-        'Plástico e Resíduos Sólidos',
-        'Consumo, Moda e Cadeias Produtivas',
-        'Poluição do Ar e Saúde',
-        'A Sexta Extinção: Uso da Terra e Superexploração',
-        'A Sexta Extinção: Clima, Poluição e Espécies Invasoras',
-        'A Sexta Extinção: Chegamos a um Ponto de Inflexão?'
-      ].map(function (title, idx) {
-        return {
-          id: 'ep-' + (idx + 1),
-          number: idx + 1,
-          title: title,
-          raw: idx === 0 ? SAMPLE_EP1 : '',
-          audit: [],
-          updated: '',
-          script: '',
-          scriptUndo: '',
-          spotifyDesc: '',
-          spotifySources: '',
-          clips: []
-        };
-      });
-
-      var PLAY_SVG = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M22 14 L82 48 Q88 51.5 82 55 L22 88 Q16 91 16 84 L16 20 Q16 12 22 14 Z" fill="#2998E8"/>' +
-        '<path d="M16 74 C32 62, 54 58, 80 48 C68 64, 48 78, 22 88 Z" fill="#0F3D22"/>' +
-        '<path d="M18 76 C30 66, 46 62, 60 56 C52 66, 38 76, 22 84 Z" fill="#159A47"/>' +
-        '<circle cx="42" cy="58" r="6" fill="#57B86A"/>' +
-        '<circle cx="56" cy="53" r="5" fill="#159A47"/>' +
-        '<circle cx="68" cy="49" r="4" fill="#A8E05F"/>' +
-        '</svg>';
-
-      function safeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-      function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
-      function safeRemove(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
-
-      var state = {
-        episodes: INITIAL_EPISODES,
-        activeId: 'ep-1',
-        activeStep: 1,
-        voiceCatchphrase: DEFAULT_CATCHPHRASE,
-        voiceTone: DEFAULT_TONE
-      };
-
+<!-- ... existing code ... -->
       var coverImg = null;
+      var coverDataUrl = '';
+      var audioCtx = null;
+      var editedBuffer = null;
+      var editedUndoStack = [];
+      var activeSource = null;
+      var selStart = null;
+      var selEnd = null;
+      var isDraggingWave = false;
       var tpInterval = null;
-      var mediaRecorder = null;
-      var recChunks = [];
-      var recStartTime = 0;
-      var recTimerInterval = null;
-      var errorMarkers = [];
-      var recognition = null;
-      var isTranscribing = false;
-
-      function loadState() {
-        var raw = safeGet(STORAGE_KEY);
-        if (!raw) return;
-        try {
-          var parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.episodes) && parsed.episodes.length > 0) {
-            state.episodes = parsed.episodes;
-            state.activeId = parsed.activeId || state.episodes[0].id;
-            state.voiceCatchphrase = parsed.voiceCatchphrase || DEFAULT_CATCHPHRASE;
-            state.voiceTone = parsed.voiceTone || DEFAULT_TONE;
-          }
-        } catch (e) {}
-      }
-
-      function saveState() {
-        safeSet(STORAGE_KEY, JSON.stringify({
-          episodes: state.episodes,
-          activeId: state.activeId,
-          voiceCatchphrase: state.voiceCatchphrase,
-          voiceTone: state.voiceTone
-        }));
-      }
-
-      function getActiveEp() {
-        for (var i = 0; i < state.episodes.length; i++) {
-          if (state.episodes[i].id === state.activeId) return state.episodes[i];
-        }
-        return state.episodes[0];
-      }
-
-      function toast(msg, isErr) {
-        var box = document.getElementById('toastContainer');
-        var el = document.createElement('div');
-        el.className = 'toast' + (isErr ? ' error' : '');
-        el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
-      }
-
-      function countWords(txt) {
-        var t = (txt || '').trim();
-        return t ? t.split(/\s+/).length : 0;
-      }
-
-      function escapeHtml(s) {
-        return String(s || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function updateAiIndicator() {
-        var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
-        var dot = document.getElementById('aiStatusDot');
-        dot.style.color = hasKey ? '#57B86A' : '#F2C14E';
-        dot.title = hasKey ? 'IA Gemini conectada' : 'Modo offline local ativo';
-      }
-
-      function renderSidebar() {
-        var list = document.getElementById('episodeList');
-        list.innerHTML = '';
-        state.episodes.forEach(function (ep) {
-          var btn = document.createElement('button');
-          btn.className = 'ep-item' + (ep.id === state.activeId ? ' active' : '');
-          var status = ep.script ? 'Roteiro pronto' : (ep.updated ? 'Atualizado' : (ep.raw ? 'Com texto cru' : 'Vazio'));
-          btn.innerHTML = '<span class="ep-num">' + String(ep.number).padStart(2, '0') + '</span>' +
-            '<div><div class="ep-name">' + escapeHtml(ep.title) + '</div>' +
-            '<div class="ep-status">' + status + '</div></div>';
-          btn.addEventListener('click', function () {
-            state.activeId = ep.id;
-            saveState();
-            renderAll();
-            document.getElementById('sidebar').classList.remove('open');
-          });
-          list.appendChild(btn);
-        });
-      }
-
-      function renderActiveEp() {
-        var ep = getActiveEp();
-        document.getElementById('currentEpTitle').textContent = 'Ep. ' + ep.number + ' — ' + ep.title;
-        document.getElementById('rawChapterInput').value = ep.raw || '';
-        document.getElementById('updatedChapterInput').value = ep.updated || '';
-        document.getElementById('scriptInput').value = ep.script || '';
-        document.getElementById('voiceCatchphrase').value = state.voiceCatchphrase;
-        document.getElementById('voiceTone').value = state.voiceTone;
-        document.getElementById('spotifyDescInput').value = ep.spotifyDesc || '';
-        document.getElementById('spotifySourcesInput').value = ep.spotifySources || '';
-        document.getElementById('undoScriptBtn').disabled = !ep.scriptUndo;
-
-        updateStats();
+<!-- ... existing code ... -->
         renderAudit();
         renderTeleprompter();
         renderClips();
+        updatePreviews();
       }
-
-      function updateStats() {
-        var rawW = countWords(document.getElementById('rawChapterInput').value);
-        document.getElementById('rawStats').textContent = rawW + ' palavras';
-        var updW = countWords(document.getElementById('updatedChapterInput').value);
-        document.getElementById('updatedStats').textContent = updW + ' palavras';
-        var scrW = countWords(document.getElementById('scriptInput').value);
-        var mins = Math.max(1, Math.round(scrW / 140));
-        document.getElementById('scriptStats').textContent = scrW + ' palavras • ~' + (scrW ? mins : 0) + ' min';
-      }
-
-      function setStep(step) {
-        state.activeStep = step;
-        var btns = document.querySelectorAll('#oficinaStepper .step-btn');
-        btns.forEach(function (b) {
-          b.classList.toggle('active', Number(b.getAttribute('data-step')) === step);
-        });
-        for (var i = 1; i <= 4; i++) {
-          var v = document.getElementById('stepView-' + i);
-          if (v) v.style.display = (i === step) ? 'block' : 'none';
-        }
-      }
-
-      function renderAudit() {
-        var ep = getActiveEp();
-        var container = document.getElementById('auditItemsContainer');
-        if (!ep.audit || ep.audit.length === 0) {
-          container.innerHTML = '<div style="padding:14px;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:13px;">Nenhum item de auditoria ainda. Volte à Etapa 1 e clique em <strong>Analisar e Auditar Texto</strong>.</div>';
-          return;
-        }
-        container.innerHTML = '';
-        ep.audit.forEach(function (item, idx) {
-          var div = document.createElement('div');
-          var catClass = item.category === 'jargao' ? 'cat-jargao' : (item.category === 'gancho' ? 'cat-gancho' : '');
-          div.className = 'audit-item ' + catClass;
-          var badgeLabel = item.category === 'jargao' ? 'Academiquês' : (item.category === 'gancho' ? 'Gancho / Ritmo' : 'Dado 2026');
-          var badgeClass = item.category === 'jargao' ? 'badge-teal' : (item.category === 'gancho' ? 'badge-ok' : 'badge-warn');
-          div.innerHTML = '<div class="audit-head">' +
-            '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13px;">' +
-            '<input type="checkbox" ' + (item.checked !== false ? 'checked' : '') + ' data-audit-idx="' + idx + '" />' +
-            '<span>' + escapeHtml(item.title) + '</span></label>' +
-            '<span class="badge ' + badgeClass + '">' + badgeLabel + '</span></div>' +
-            '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">' + escapeHtml(item.reason) + '</div>' +
-            '<input type="text" value="' + escapeHtml(item.suggestion) + '" data-audit-sug="' + idx + '" placeholder="Sugestão de ajuste..." />';
-          container.appendChild(div);
-        });
-
-        container.querySelectorAll('input[data-audit-idx]').forEach(function (chk) {
-          chk.addEventListener('change', function () {
-            ep.audit[Number(chk.getAttribute('data-audit-idx'))].checked = chk.checked;
-            saveState();
-          });
-        });
-        container.querySelectorAll('input[data-audit-sug]').forEach(function (inp) {
-          inp.addEventListener('input', function () {
-            ep.audit[Number(inp.getAttribute('data-audit-sug'))].suggestion = inp.value;
-            saveState();
-          });
-        });
-      }
-
+<!-- ... existing code ... -->
       function runLocalAudit(text) {
         var items = [];
-        if (/2024|em forma[cç][aã]o/i.test(text)) {
+        if (/\b(2020|2021|2022|2023|2024)\b|em forma[cç][aã]o|h[aá]\s+30\s+anos/i.test(text)) {
           items.push({
             category: 'dado',
             checked: true,
-            title: 'Atualizar referência temporal (2024 → 2026)',
-            reason: 'O texto cita 2024 ou "em formação".',
-            suggestion: 'Trocar "em 2024" por "hoje" e atualizar apresentação para "engenheira ambiental".'
+            title: 'Atualizar referências temporais (2020–2024 → 2026)',
+            reason: 'O texto cita anos anteriores (2020–2024), "há 30 anos" ou "em formação".',
+            suggestion: 'Trocar por referências atuais de 2026 e atualizar sua apresentação para engenheira ambiental.'
           });
         }
-        if (/8 bilh[oõ]es|7,9 bilh[oõ]es/i.test(text)) {
+        if (/8 bilh[oõ]es|7,9 bilh[oõ]es|10,9 bilh[oõ]es/i.test(text)) {
           items.push({
             category: 'dado',
             checked: true,
             title: 'População global (>8,2 bilhões em 2026)',
-            reason: 'Estimativa de "se aproximando de 8 bilhões" está desatualizada.',
+            reason: 'O número de "se aproximando de 8 bilhões" ficou desatualizado.',
             suggestion: 'Atualizar para "já passamos de 8,2 bilhões de pessoas no planeta".'
           });
         }
-        if (/1,17\s*°?C|1,17°C/i.test(text)) {
+        if (/1,17\s*°?C|1,17°C|mais de 1 grau/i.test(text)) {
           items.push({
             category: 'dado',
             checked: true,
-            title: 'Aquecimento global atualizado',
-            reason: 'O dado de 1,17°C foi superado pelos recordes recentes.',
-            suggestion: 'Atualizar com referência aos recordes globais recentes próximos/acima de 1,45°C–1,5°C.'
+            title: 'Aquecimento global atualizado (recordes 2024–2026)',
+            reason: 'O dado de 1,17°C ou "mais de 1°C" foi superado pelos recordes recentes.',
+            suggestion: 'Atualizar mencionando os recordes recentes próximos/acima de 1,45°C–1,5°C.'
           });
         }
-        if (/\([A-ZÀ-Ú\s.,]+,\s*\d{4}\)/.test(text)) {
+        if (/420\s*ppm|curva de keeling/i.test(text)) {
+          items.push({
+            category: 'dado',
+            checked: true,
+            title: 'Concentração de CO₂ (Curva de Keeling >427 ppm)',
+            reason: 'Concentração atmosférica de CO₂ já avançou além dos ~420 ppm de 2023/2024.',
+            suggestion: 'Atualizar para o patamar acima de 427 ppm em 2026.'
+          });
+        }
+        if (/MCTI|LULUCF|SEEG/i.test(text)) {
+          items.push({
+            category: 'dado',
+            checked: true,
+            title: 'Dados de emissões do Brasil (MCTI 2022 / LULUCF)',
+            reason: 'Relatório do MCTI de 2022 e a sigla LULUCF precisam de atualização e tradução.',
+            suggestion: 'Explicar LULUCF como "mudança de uso da terra e florestas (desmatamento)" e sinalizar dados mais recentes.'
+          });
+        }
+        if (/atr[oó]picas|antr[oó]picas/i.test(text)) {
+          items.push({
+            category: 'jargao',
+            checked: true,
+            title: 'Revisar termo técnico / erro de digitação ("atrópicas")',
+            reason: 'No TCC apareceu "atrópicas" (o correto é "antrópicas", ou melhor ainda: "ações humanas").',
+            suggestion: 'Substituir por "atividades humanas" para soar natural no áudio.'
+          });
+        }
+        if (/\([A-ZÀ-Ú\s.,&;]+,\s*\d{4}\)/.test(text)) {
           items.push({
             category: 'jargao',
             checked: true,
@@ -1151,11 +201,11 @@
             suggestion: 'Transformar em fala natural (ex.: "segundo um relatório da ONU de 1987...").'
           });
         }
-        if (/figura\s+\d+|gr[aá]fico acima|tabela\s+\d+/i.test(text)) {
+        if (/figura\s+\d+|gr[aá]fico acima|tabela\s+\d+|abaixo demonstra/i.test(text)) {
           items.push({
             category: 'jargao',
             checked: true,
-            title: 'Remover referências visuais (Figura / Gráfico)',
+            title: 'Remover referências visuais (Figura / Gráfico / Tabela)',
             reason: 'No áudio o ouvinte não vê a imagem.',
             suggestion: 'Descrever rapidamente o que o gráfico mostra em uma frase simples.'
           });
@@ -1164,8 +214,8 @@
           items.push({
             category: 'gancho',
             checked: true,
-            title: 'Aproveitar frase de destaque como gancho',
-            reason: 'Você já marcou uma "Frase para o podcast" no texto.',
+            title: 'Aproveitar "Frase para o podcast" como gancho',
+            reason: 'Você já marcou uma frase pronta de impacto no texto.',
             suggestion: 'Colocar [PAUSA] antes e [ÊNFASE] na leitura dessa frase.'
           });
         }
@@ -1180,281 +230,190 @@
         }
         return items;
       }
-
-      function applyLocalUpdate(ep) {
-        var out = ep.raw || '';
-        out = out.replace(/\([A-ZÀ-Ú\s.,]+,\s*(\d{4})\)/g, '(em $1)');
-        out = out.replace(/em formação/gi, 'formada em Engenharia Ambiental');
-        out = out.replace(/em 2024/gi, 'hoje');
-        out = out.replace(/se aproximando dos 8 bilhões muito rápido/gi, 'já passando de 8,2 bilhões de pessoas');
-        out = out.replace(/Frase para o podcast:\s*/gi, '\n');
-        return out.trim();
-      }
-
-      function buildLocalScript(ep) {
-        var base = (ep.updated || ep.raw || '').trim();
-        var paragraphs = base.split(/\n+/).filter(Boolean);
-        var lines = [];
-        lines.push('[VINHETA]');
-        lines.push('[BORDÃO] ' + state.voiceCatchphrase);
-        lines.push('[PAUSA]');
-        lines.push('Hoje a gente vai conversar sobre ' + ep.title + ' — sem complicação.');
-        lines.push('[PAUSA]');
-        paragraphs.forEach(function (p) {
-          lines.push(p);
-          lines.push('[PAUSA]');
-        });
-        lines.push('[ÊNFASE] Então, deu pra entender por que isso importa tanto no nosso dia a dia?');
-        lines.push('Se você curtiu, segue o Esverdeando e compartilha com alguém que precisa ouvir isso!');
-        return lines.join('\n\n');
-      }
-
-      function callGemini(promptText) {
-        var key = (safeGet(AI_KEY_STORAGE) || '').trim().replace(/^["']|["']$/g, '');
-        if (!key) return Promise.reject(new Error('NO_KEY'));
-        var model = safeGet(AI_MODEL_STORAGE) || 'gemini-3.8-flash';
-        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
-
-        return fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.6, maxOutputTokens: 4096 }
-          })
-        }).then(function (res) {
-          return res.text().then(function (bodyText) {
-            var data = null;
-            try { data = JSON.parse(bodyText); } catch (e) {}
-            if (!res.ok) {
-              var msg = (data && data.error && data.error.message) ? data.error.message : ('Erro HTTP ' + res.status);
-              throw new Error(msg);
-            }
-            var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
-            if (!text) throw new Error('Resposta vazia da API.');
-            return text.trim();
-          });
-        });
-      }
-
-      function renderTeleprompter() {
-        var ep = getActiveEp();
-        var box = document.getElementById('teleprompterBox');
-        var raw = (ep.script || ep.updated || ep.raw || 'Nenhum roteiro pronto ainda. Volte à Aba 1 para gerar o roteiro.').trim();
-        var html = escapeHtml(raw)
-          .replace(/\[(BORDÃO|PAUSA|ÊNFASE|VINHETA|BLOCO[^\]]*)\]/g, '<span class="marker-tag">[$1]</span>')
-          .replace(/\n/g, '<br>');
-        box.innerHTML = html;
-        box.style.fontSize = document.getElementById('tpFontSize').value + 'px';
-      }
-
-      function renderClips() {
-        var ep = getActiveEp();
-        var container = document.getElementById('clipsContainer');
-        if (!ep.clips || ep.clips.length === 0) {
-          container.innerHTML = '<div style="padding:14px;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:13px;">Nenhum corte planejado ainda. Clique em <strong>+ Adicionar Corte</strong>.</div>';
-          return;
-        }
-        container.innerHTML = '';
-        ep.clips.forEach(function (clip, idx) {
-          var card = document.createElement('div');
-          card.className = 'audit-item cat-gancho';
-          card.innerHTML = '<div class="row-between" style="margin-bottom:6px;">' +
-            '<input type="text" value="' + escapeHtml(clip.hook) + '" data-clip-hook="' + idx + '" placeholder="Gancho dos primeiros 3 segundos..." style="flex:1;" />' +
-            '<button class="btn btn-sm" data-clip-del="' + idx + '">✕</button></div>' +
-            '<textarea data-clip-body="' + idx + '" style="min-height:60px;" placeholder="Ideia do corte / legenda para Reels e TikTok...">' + escapeHtml(clip.body) + '</textarea>';
-          container.appendChild(card);
-        });
-        container.querySelectorAll('[data-clip-hook]').forEach(function (el) {
-          el.addEventListener('input', function () {
-            ep.clips[Number(el.getAttribute('data-clip-hook'))].hook = el.value;
-            saveState();
-          });
-        });
-        container.querySelectorAll('[data-clip-body]').forEach(function (el) {
-          el.addEventListener('input', function () {
-            ep.clips[Number(el.getAttribute('data-clip-body'))].body = el.value;
-            saveState();
-          });
-        });
-        container.querySelectorAll('[data-clip-del]').forEach(function (el) {
-          el.addEventListener('click', function () {
-            ep.clips.splice(Number(el.getAttribute('data-clip-del')), 1);
-            saveState();
-            renderClips();
-          });
-        });
-      }
-
+<!-- ... existing code ... -->
       function drawCover() {
-        var canvas = document.getElementById('coverCanvas');
+        updatePreviews();
+      }
+
+      function updatePreviews() {
+        var ep = getActiveEp();
+        var title = 'Ep. ' + ep.number + ' — ' + ep.title;
+        var spDesc = (ep.spotifyDesc || '').trim() || 'A legenda da Aba 3 aparece aqui...';
+        var firstClip = (ep.clips && ep.clips[0]) ? ((ep.clips[0].hook ? ep.clips[0].hook + ' — ' : '') + (ep.clips[0].body || '')) : '';
+        var clipText = firstClip.trim() || 'O primeiro corte da Aba 4 aparece aqui...';
+
+        var tEl = document.getElementById('prevSpotifyTitle');
+        if (tEl) tEl.textContent = title;
+        var dEl = document.getElementById('prevSpotifyDesc');
+        if (dEl) dEl.textContent = spDesc;
+        var rEl = document.getElementById('prevReelsCaption');
+        if (rEl) rEl.textContent = clipText;
+        var tkEl = document.getElementById('prevTikTokCaption');
+        if (tkEl) tkEl.textContent = clipText + ' #sustentabilidade #esverdeando';
+
+        ['prevSpotifyImg', 'prevReelsImg', 'prevTikTokImg'].forEach(function (id) {
+          var imgEl = document.getElementById(id);
+          if (!imgEl) return;
+          if (coverDataUrl) {
+            imgEl.src = coverDataUrl;
+            imgEl.style.display = 'block';
+          } else {
+            imgEl.style.display = 'none';
+          }
+        });
+        var emptyEl = document.getElementById('prevSpotifyEmpty');
+        if (emptyEl) emptyEl.style.display = coverDataUrl ? 'none' : 'inline';
+      }
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        return audioCtx;
+      }
+
+      function drawWaveform() {
+        var canvas = document.getElementById('waveCanvas');
+        if (!canvas) return;
         var ctx = canvas.getContext('2d');
         var w = canvas.width;
         var h = canvas.height;
-        ctx.fillStyle = '#F5F2E8';
+        ctx.fillStyle = '#1A2618';
         ctx.fillRect(0, 0, w, h);
 
-        if (coverImg) {
-          var ratio = Math.max(w / coverImg.width, h / coverImg.height);
-          var nw = coverImg.width * ratio;
-          var nh = coverImg.height * ratio;
-          ctx.drawImage(coverImg, (w - nw) / 2, (h - nh) / 2, nw, nh);
-        } else {
-          ctx.fillStyle = '#0F3D22';
-          ctx.font = 'bold 28px sans-serif';
+        if (!editedBuffer || !editedBuffer.duration) {
+          ctx.fillStyle = 'rgba(245,242,232,0.45)';
+          ctx.font = '14px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('Suba uma arte quadrada', w / 2, h / 2 - 10);
-          ctx.fillStyle = '#57B86A';
-          ctx.font = '18px sans-serif';
-          ctx.fillText('para visualizar com o selo oficial', w / 2, h / 2 + 24);
+          ctx.fillText('Grave acima ou clique em "Subir Áudio" para editar a forma de onda', w / 2, h / 2);
+          return;
         }
 
-        // Desenha selo Play + Floresta no canto
-        var corner = document.getElementById('badgeCornerSelect').value;
-        var size = 120;
-        var pad = 28;
-        var x = (corner === 'br' || corner === 'tr') ? w - size - pad : pad;
-        var y = (corner === 'br' || corner === 'bl') ? h - size - pad : pad;
-
-        var logoEl = document.getElementById('sidebarLogoBox').querySelector('img');
-        if (logoEl && logoEl.complete && logoEl.naturalWidth > 0) {
-          ctx.drawImage(logoEl, x, y, size, size);
-        } else {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.fillStyle = '#2998E8';
-          ctx.beginPath();
-          ctx.moveTo(size * 0.16, size * 0.12);
-          ctx.lineTo(size * 0.88, size * 0.50);
-          ctx.lineTo(size * 0.16, size * 0.88);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#0F3D22';
-          ctx.beginPath();
-          ctx.moveTo(size * 0.16, size * 0.72);
-          ctx.quadraticCurveTo(size * 0.5, size * 0.58, size * 0.84, size * 0.5);
-          ctx.lineTo(size * 0.16, size * 0.88);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+        var data = editedBuffer.getChannelData(0);
+        var step = Math.ceil(data.length / w);
+        var amp = h / 2;
+        ctx.strokeStyle = '#57B86A';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var i = 0; i < w; i++) {
+          var min = 1.0, max = -1.0;
+          for (var j = 0; j < step; j++) {
+            var idx = i * step + j;
+            if (idx < data.length) {
+              var v = data[idx];
+              if (v < min) min = v;
+              if (v > max) max = v;
+            }
+          }
+          ctx.moveTo(i, (1 + min) * amp);
+          ctx.lineTo(i, (1 + max) * amp);
         }
+        ctx.stroke();
+
+        // Seleção
+        if (selStart !== null && selEnd !== null && Math.abs(selEnd - selStart) > 0.01) {
+          var a = Math.min(selStart, selEnd) / editedBuffer.duration * w;
+          var b = Math.max(selStart, selEnd) / editedBuffer.duration * w;
+          ctx.fillStyle = 'rgba(242, 193, 78, 0.28)';
+          ctx.fillRect(a, 0, b - a, h);
+        }
+
+        // Marcadores de erro
+        (errorMarkers || []).forEach(function (sec) {
+          var x = Math.min(w - 2, (sec / editedBuffer.duration) * w);
+          ctx.strokeStyle = '#E85D2A';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        });
       }
 
-      function renderAll() {
-        renderSidebar();
-        renderActiveEp();
-        drawCover();
-        updateAiIndicator();
+      function enableEditorButtons() {
+        var has = !!editedBuffer;
+        ['cutSelectionBtn', 'autoPauseCutBtn', 'exportWavBtn', 'playEditedBtn', 'stopEditedBtn'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.disabled = !has;
+        });
+        document.getElementById('undoAudioBtn').disabled = editedUndoStack.length === 0;
+        if (has) {
+          document.getElementById('editorInfo').textContent = 'Duração: ' + editedBuffer.duration.toFixed(1) + 's';
+        }
+        drawWaveform();
       }
 
-      function bindEvents() {
-        // Sidebar mobile
-        document.getElementById('openSidebarBtn').addEventListener('click', function () {
-          document.getElementById('sidebar').classList.add('open');
+      function loadBlobIntoEditor(blob) {
+        var ctx = ensureAudioCtx();
+        blob.arrayBuffer().then(function (ab) {
+          return ctx.decodeAudioData(ab);
+        }).then(function (buf) {
+          editedBuffer = buf;
+          editedUndoStack = [];
+          selStart = null;
+          selEnd = null;
+          enableEditorButtons();
+          toast('Áudio carregado no editor!');
+        }).catch(function () {
+          toast('Não foi possível decodificar esse áudio no navegador.', true);
         });
-        document.getElementById('closeSidebarBtn').addEventListener('click', function () {
-          document.getElementById('sidebar').classList.remove('open');
-        });
+      }
 
-        // Novo Episódio
-        document.getElementById('newEpisodeBtn').addEventListener('click', function () {
-          var nextNum = state.episodes.length + 1;
-          var newEp = {
-            id: 'ep-' + Date.now(),
-            number: nextNum,
-            title: 'Novo Episódio ' + nextNum,
-            raw: '',
-            audit: [],
-            updated: '',
-            script: '',
-            scriptUndo: '',
-            spotifyDesc: '',
-            spotifySources: '',
-            clips: []
-          };
-          state.episodes.push(newEp);
-          state.activeId = newEp.id;
-          saveState();
-          renderAll();
-          setStep(1);
-          toast('Episódio ' + nextNum + ' criado!');
-        });
+      function cutRangeFromBuffer(buf, startSec, endSec) {
+        var sr = buf.sampleRate;
+        var sIdx = Math.max(0, Math.floor(startSec * sr));
+        var eIdx = Math.min(buf.length, Math.floor(endSec * sr));
+        var cutLen = eIdx - sIdx;
+        if (cutLen <= 0 || buf.length - cutLen <= sr * 0.1) return buf;
+        var ctx = ensureAudioCtx();
+        var out = ctx.createBuffer(buf.numberOfChannels, buf.length - cutLen, sr);
+        var fade = Math.min(Math.floor(sr * 0.01), Math.floor(sIdx), Math.floor(buf.length - eIdx));
+        for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+          var src = buf.getChannelData(ch);
+          var dst = out.getChannelData(ch);
+          dst.set(src.subarray(0, sIdx), 0);
+          dst.set(src.subarray(eIdx), sIdx);
+          for (var i = 0; i < fade; i++) {
+            var g = i / fade;
+            if (sIdx - fade + i >= 0) dst[sIdx - fade + i] *= (1 - g);
+            if (sIdx + i < dst.length) dst[sIdx + i] *= g;
+          }
+        }
+        return out;
+      }
 
-        // Tabs
-        document.querySelectorAll('#tabsBar .tab-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var target = btn.getAttribute('data-tab');
-            document.querySelectorAll('#tabsBar .tab-btn').forEach(function (b) { b.classList.remove('active'); });
-            document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
-            btn.classList.add('active');
-            document.getElementById('tab-' + target).classList.add('active');
-            if (target === 'gravar') renderTeleprompter();
-            if (target === 'capa') drawCover();
-          });
-        });
-
-        // Stepper
-        document.querySelectorAll('#oficinaStepper .step-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () { setStep(Number(btn.getAttribute('data-step'))); });
-        });
-        document.querySelectorAll('[data-goto-step]').forEach(function (btn) {
-          btn.addEventListener('click', function () { setStep(Number(btn.getAttribute('data-goto-step'))); });
-        });
-
-        // Inputs persistence
-        document.getElementById('rawChapterInput').addEventListener('input', function (e) {
-          getActiveEp().raw = e.target.value;
-          updateStats();
-          saveState();
-        });
-        document.getElementById('updatedChapterInput').addEventListener('input', function (e) {
-          getActiveEp().updated = e.target.value;
-          updateStats();
-          saveState();
-        });
-        document.getElementById('scriptInput').addEventListener('input', function (e) {
-          getActiveEp().script = e.target.value;
-          updateStats();
-          saveState();
-        });
-        document.getElementById('voiceCatchphrase').addEventListener('input', function (e) {
-          state.voiceCatchphrase = e.target.value;
-          saveState();
-        });
-        document.getElementById('voiceTone').addEventListener('input', function (e) {
-          state.voiceTone = e.target.value;
-          saveState();
-        });
+      function bufferToWavBlob(buffer) {
+        var numCh = buffer.numberOfChannels;
+        var len = buffer.length * numCh * 2 + 44;
+        var ab = new ArrayBuffer(len);
+        var view = new DataView(ab);
+        var pos = 0;
+        function setU16(d) { view.setUint16(pos, d, true); pos += 2; }
+        function setU32(d) { view.setUint32(pos, d, true); pos += 4; }
+        setU32(0x46464952); setU32(len - 8); setU32(0x45564157);
+        setU32(0x20746d66); setU32(16); setU16(1); setU16(numCh);
+        setU32(buffer.sampleRate); setU32(buffer.sampleRate * 2 * numCh);
+        setU16(numCh * 2); setU16(16);
+        setU32(0x61746164); setU32(len - pos - 4);
+        var channels = [];
+        for (var i = 0; i < numCh; i++) channels.push(buffer.getChannelData(i));
+        for (var offset = 0; offset < buffer.length; offset++) {
+          for (var ch = 0; ch < numCh; ch++) {
+            var s = Math.max(-1, Math.min(1, channels[ch][offset]));
+            view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            pos += 2;
+          }
+        }
+        return new Blob([ab], { type: 'audio/wav' });
+      }
+<!-- ... existing code ... -->
         document.getElementById('spotifyDescInput').addEventListener('input', function (e) {
           getActiveEp().spotifyDesc = e.target.value;
           saveState();
+          updatePreviews();
         });
-        document.getElementById('spotifySourcesInput').addEventListener('input', function (e) {
-          getActiveEp().spotifySources = e.target.value;
-          saveState();
-        });
-
-        // Etapa 1 buttons
-        document.getElementById('loadSampleBtn').addEventListener('click', function () {
-          var ep = getActiveEp();
-          ep.raw = SAMPLE_EP1;
-          document.getElementById('rawChapterInput').value = SAMPLE_EP1;
-          updateStats();
-          saveState();
-          toast('Exemplo do Ep. 1 carregado!');
-        });
-        document.getElementById('cleanPdfBtn').addEventListener('click', function () {
-          var inp = document.getElementById('rawChapterInput');
-          var cleaned = inp.value
-            .replace(/-\s*\n\s*/g, '')
-            .replace(/([^\.\!\?\:\n])\n([^\n])/g, '$1 $2');
-          inp.value = cleaned;
-          getActiveEp().raw = cleaned;
-          updateStats();
-          saveState();
-          toast('Quebras de PDF limpas!');
-        });
-
+<!-- ... existing code ... -->
         document.getElementById('analyzeBtn').addEventListener('click', function () {
           var ep = getActiveEp();
           if (!(ep.raw || '').trim()) {
@@ -1468,373 +427,243 @@
           toast('Auditoria concluída com ' + ep.audit.length + ' itens.');
         });
 
-        // Etapa 2 buttons
-        document.getElementById('addAuditNoteBtn').addEventListener('click', function () {
+        document.getElementById('runAllGeminiBtn').addEventListener('click', function () {
           var ep = getActiveEp();
-          ep.audit.push({ category: 'dado', checked: true, title: 'Nota manual', reason: 'Observação adicionada por você.', suggestion: '' });
-          saveState();
-          renderAudit();
-        });
-        document.getElementById('copyAuditPromptBtn').addEventListener('click', function () {
-          var ep = getActiveEp();
-          var prompt = 'Audite o texto abaixo para um podcast de educação ambiental em 2026 (atualize dados de 2024 para 2026, remova ABNT e simplifique jargões):\n\n' + (ep.raw || '');
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(prompt).then(function () { toast('Prompt copiado!'); });
-          } else {
-            toast('Não foi possível copiar automaticamente.', true);
+          if (!(ep.raw || '').trim()) {
+            toast('Cole o texto cru primeiro!', true);
+            return;
           }
-        });
-        document.getElementById('generateUpdatedBtn').addEventListener('click', function () {
-          var ep = getActiveEp();
-          var btn = document.getElementById('generateUpdatedBtn');
+          var btn = document.getElementById('runAllGeminiBtn');
           var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
+          ep.audit = runLocalAudit(ep.raw);
           if (!hasKey) {
             ep.updated = applyLocalUpdate(ep);
-            document.getElementById('updatedChapterInput').value = ep.updated;
-            saveState();
-            updateStats();
-            setStep(3);
-            toast('Capítulo atualizado no modo local!');
-            return;
-          }
-          var checkedNotes = (ep.audit || []).filter(function (a) { return a.checked !== false; })
-            .map(function (a) { return '- ' + a.title + ': ' + a.suggestion; }).join('\n');
-          btn.disabled = true;
-          btn.textContent = '⏳ Gerando com IA...';
-          callGemini('Atualize o capítulo abaixo para 2026 aplicando estas notas:\n' + checkedNotes + '\n\nTexto:\n' + ep.raw)
-            .then(function (txt) {
-              ep.updated = txt;
-              document.getElementById('updatedChapterInput').value = txt;
-              saveState();
-              updateStats();
-              setStep(3);
-              toast('Capítulo atualizado com IA!');
-            })
-            .catch(function (err) {
-              toast('Erro na IA (' + err.message + '). Usando modo local.', true);
-              ep.updated = applyLocalUpdate(ep);
-              document.getElementById('updatedChapterInput').value = ep.updated;
-              saveState();
-              updateStats();
-              setStep(3);
-            })
-            .finally(function () {
-              btn.disabled = false;
-              btn.textContent = '✨ Gerar Capítulo Atualizado →';
-            });
-        });
-
-        // Etapa 3 -> 4
-        document.getElementById('generateScriptBtn').addEventListener('click', function () {
-          var ep = getActiveEp();
-          var btn = document.getElementById('generateScriptBtn');
-          var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
-          if (!hasKey) {
             ep.scriptUndo = ep.script;
             ep.script = buildLocalScript(ep);
-            document.getElementById('scriptInput').value = ep.script;
-            document.getElementById('undoScriptBtn').disabled = !ep.scriptUndo;
+            ep.spotifyDesc = ep.spotifyDesc || ('Neste episódio de Esverdeando, conversamos sobre ' + ep.title + ' de forma leve e sem complicação.');
+            if (!ep.clips || ep.clips.length === 0) {
+              ep.clips = [{ hook: 'Você sabia disso sobre ' + ep.title + '?', body: (ep.updated || '').slice(0, 140) + '...' }];
+            }
             saveState();
-            updateStats();
+            renderAll();
             setStep(4);
-            toast('Roteiro gerado no modo local!');
+            toast('Pacote gerado no modo local! (Ative sua chave Gemini para resultados completos.)');
             return;
           }
           btn.disabled = true;
-          btn.textContent = '⏳ Gerando roteiro...';
-          var prompt = 'Transforme o capítulo em roteiro de podcast pronto para teleprompter com [BORDÃO], [PAUSA], [ÊNFASE] e [VINHETA].\nBordão: ' +
-            state.voiceCatchphrase + '\nEstilo: ' + state.voiceTone + '\n\nCapítulo:\n' + (ep.updated || ep.raw);
-          callGemini(prompt)
-            .then(function (txt) {
-              ep.scriptUndo = ep.script;
-              ep.script = txt;
-              document.getElementById('scriptInput').value = txt;
-              document.getElementById('undoScriptBtn').disabled = !ep.scriptUndo;
-              saveState();
-              updateStats();
-              setStep(4);
-              toast('Roteiro gerado com IA!');
-            })
-            .catch(function (err) {
-              toast('Erro na IA (' + err.message + '). Usando modo local.', true);
-              ep.script = buildLocalScript(ep);
-              document.getElementById('scriptInput').value = ep.script;
-              saveState();
-              updateStats();
-              setStep(4);
-            })
-            .finally(function () {
-              btn.disabled = false;
-              btn.textContent = '✍️ Gerar Roteiro no Meu Jeito de Falar →';
-            });
-        });
-
-        // Etapa 4 tag insert & navigation
-        document.querySelectorAll('[data-insert-tag]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var ta = document.getElementById('scriptInput');
-            var tag = ' ' + b.getAttribute('data-insert-tag') + ' ';
-            var start = ta.selectionStart || ta.value.length;
-            ta.value = ta.value.slice(0, start) + tag + ta.value.slice(start);
-            getActiveEp().script = ta.value;
+          btn.textContent = '⏳ Gerando pacote completo com Gemini...';
+          var fullPrompt = 'Você é editor do podcast Esverdeando (apresentado pela engenheira ambiental Martha Mizukami). ' +
+            'Analise o capítulo cru abaixo para 2026 e responda APENAS em JSON válido (sem ```json) com as chaves:\n' +
+            '{ "atualizado": "capítulo completo atualizado para 2026 sem encurtar fatos", ' +
+            '"roteiro": "roteiro COMPLETO (preservando todo o conteúdo e profundidade!) adaptado para fala natural com [VINHETA], [BORDÃO], [PAUSA], [ÊNFASE]", ' +
+            '"spotify": "legenda envolvente para Spotify", ' +
+            '"cortes": [{"hook": "gancho 3s", "body": "legenda curta para Reels e TikTok"}] }\n\n' +
+            'Bordão: ' + state.voiceCatchphrase + '\nEstilo: ' + state.voiceTone + '\n\nCapítulo cru:\n' + ep.raw;
+          callGemini(fullPrompt).then(function (txt) {
+            var parsed = null;
+            var clean = String(txt || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+            try {
+              parsed = JSON.parse(clean);
+            } catch (e1) {
+              var m = clean.match(/\{[\s\S]*\}/);
+              if (m) parsed = JSON.parse(m[0]);
+            }
+            if (!parsed || typeof parsed !== 'object') {
+              throw new Error('Resposta do Gemini não veio em JSON válido.');
+            }
+            ep.updated = parsed.atualizado || applyLocalUpdate(ep);
+            ep.scriptUndo = ep.script;
+            ep.script = parsed.roteiro || buildLocalScript(ep);
+            ep.spotifyDesc = parsed.spotify || ep.spotifyDesc;
+            if (Array.isArray(parsed.cortes) && parsed.cortes.length > 0) ep.clips = parsed.cortes;
             saveState();
-            updateStats();
+            renderAll();
+            setStep(4);
+            toast('Pacote completo gerado com Gemini!');
+          }).catch(function (err) {
+            toast('Erro no Gemini (' + err.message + '). Usando modo local.', true);
+            ep.updated = applyLocalUpdate(ep);
+            ep.script = buildLocalScript(ep);
+            saveState();
+            renderAll();
+            setStep(4);
+          }).finally(function () {
+            btn.disabled = false;
+            btn.textContent = '🚀 Rodar Pacote Completo (Atualizado + Roteiro + Spotify + Cortes)';
           });
         });
+<!-- ... existing code ... -->
+          var prompt = 'Transforme o capítulo em roteiro de podcast COMPLETO (não encurte nem omita fatos ou exemplos!) pronto para teleprompter com [BORDÃO], [PAUSA], [ÊNFASE] e [VINHETA].\nBordão: ' +
+            state.voiceCatchphrase + '\nEstilo: ' + state.voiceTone + '\n\nCapítulo:\n' + (ep.updated || ep.raw);
+<!-- ... existing code ... -->
         document.getElementById('goToRecordBtn').addEventListener('click', function () {
           document.querySelector('[data-tab="gravar"]').click();
         });
 
-        // Transcrição de trecho
-        document.getElementById('voiceSnippetBtn').addEventListener('click', function () {
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) {
-            toast('Seu navegador não suporta transcrição ao vivo. Digite ou cole o trecho.', true);
-            return;
-          }
-          var btn = document.getElementById('voiceSnippetBtn');
-          if (isTranscribing && recognition) {
-            recognition.stop();
-            return;
-          }
-          recognition = new SR();
-          recognition.lang = 'pt-BR';
-          recognition.continuous = true;
-          recognition.interimResults = false;
-          recognition.onstart = function () {
-            isTranscribing = true;
-            btn.textContent = '■ Parar Transcrição';
-          };
-          recognition.onresult = function (e) {
-            var ta = document.getElementById('snippetTranscriptInput');
-            for (var i = e.resultIndex; i < e.results.length; i++) {
-              if (e.results[i].isFinal) {
-                ta.value += (ta.value ? ' ' : '') + e.results[i][0].transcript.trim();
-              }
-            }
-          };
-          recognition.onerror = function () { toast('Erro no microfone para transcrição.', true); };
-          recognition.onend = function () {
-            isTranscribing = false;
-            btn.textContent = '🎙️ Iniciar Transcrição (pt-BR)';
-          };
-          recognition.start();
-        });
-
-        document.getElementById('adaptWithSnippetBtn').addEventListener('click', function () {
-          var snippet = document.getElementById('snippetTranscriptInput').value.trim();
-          if (!snippet) { toast('Transcreva ou digite um trecho primeiro.', true); return; }
+        document.getElementById('polishSpeechBtn').addEventListener('click', function () {
           var ep = getActiveEp();
-          ep.scriptUndo = ep.script;
-          ep.script = (ep.script ? ep.script + '\n\n' : '') + '[ÊNFASE] ' + snippet;
-          document.getElementById('scriptInput').value = ep.script;
-          document.getElementById('undoScriptBtn').disabled = false;
-          saveState();
-          updateStats();
-          toast('Trecho incorporado ao roteiro!');
+          var currentScript = document.getElementById('scriptInput').value.trim();
+          if (!currentScript) { toast('Monte ou gere um roteiro primeiro.', true); return; }
+          var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
+          if (!hasKey) { toast('Ative sua chave Gemini em "✨ IA do Estúdio" para arrumar as falas.', true); return; }
+          var btn = document.getElementById('polishSpeechBtn');
+          btn.disabled = true;
+          btn.textContent = '⏳ Ajustando falas...';
+          var p = 'Reescreva APENAS para soar mais natural no jeito de falar abaixo, mantendo 100% do conteúdo, ordem, tamanho e marcações [PAUSA]/[ÊNFASE]/[BORDÃO]:\n' +
+            'Estilo: ' + state.voiceTone + '\n\nRoteiro:\n' + currentScript;
+          callGemini(p).then(function (txt) {
+            ep.scriptUndo = ep.script;
+            ep.script = txt;
+            document.getElementById('scriptInput').value = txt;
+            document.getElementById('undoScriptBtn').disabled = false;
+            saveState();
+            updateStats();
+            toast('Falas ajustadas para o seu jeito!');
+          }).catch(function (err) {
+            toast('Erro no Gemini: ' + err.message, true);
+          }).finally(function () {
+            btn.disabled = false;
+            btn.textContent = '🪄 Arrumar falas pro meu jeito (Gemini)';
+          });
         });
-
-        document.getElementById('undoScriptBtn').addEventListener('click', function () {
-          var ep = getActiveEp();
-          if (!ep.scriptUndo) return;
-          ep.script = ep.scriptUndo;
-          ep.scriptUndo = '';
-          document.getElementById('scriptInput').value = ep.script;
-          document.getElementById('undoScriptBtn').disabled = true;
-          saveState();
-          updateStats();
-          toast('Roteiro restaurado!');
-        });
-
-        // Teleprompter & Gravador
-        document.getElementById('tpFontSize').addEventListener('input', function (e) {
-          document.getElementById('teleprompterBox').style.fontSize = e.target.value + 'px';
-        });
-        document.getElementById('tpStartScrollBtn').addEventListener('click', function () {
-          var btn = document.getElementById('tpStartScrollBtn');
-          if (tpInterval) {
-            clearInterval(tpInterval);
-            tpInterval = null;
-            btn.textContent = '▶ Rolar Texto';
-            return;
-          }
-          var box = document.getElementById('teleprompterBox');
-          tpInterval = setInterval(function () {
-            var spd = Number(document.getElementById('tpSpeed').value);
-            box.scrollTop += spd * 0.6;
-          }, 30);
-          btn.textContent = '⏸ Pausar';
-        });
-        document.getElementById('tpResetScrollBtn').addEventListener('click', function () {
-          document.getElementById('teleprompterBox').scrollTop = 0;
-        });
-
-        document.getElementById('recordBtn').addEventListener('click', function () {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            toast('Gravação indisponível neste ambiente.', true);
-            return;
-          }
-          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-            recChunks = [];
-            errorMarkers = [];
-            document.getElementById('errorMarkersList').innerHTML = '';
-            mediaRecorder = new MediaRecorder(stream);
-            mediaRecorder.ondataavailable = function (e) { if (e.data.size > 0) recChunks.push(e.data); };
+<!-- ... existing code ... -->
             mediaRecorder.onstop = function () {
               var blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
               var url = URL.createObjectURL(blob);
               document.getElementById('recordedAudio').src = url;
               document.getElementById('downloadAudioBtn').href = url;
               document.getElementById('audioPreviewArea').style.display = 'block';
+              loadBlobIntoEditor(blob);
               stream.getTracks().forEach(function (t) { t.stop(); });
             };
-            mediaRecorder.start();
-            recStartTime = Date.now();
-            document.getElementById('recordBtn').disabled = true;
-            document.getElementById('stopRecordBtn').disabled = false;
-            document.getElementById('markErrorBtn').disabled = false;
-            recTimerInterval = setInterval(function () {
-              var s = Math.floor((Date.now() - recStartTime) / 1000);
-              document.getElementById('recTimer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-            }, 250);
-            toast('Gravando!');
-          }).catch(function () {
-            toast('Permissão de microfone negada.', true);
+<!-- ... existing code ... -->
+        // Editor de Áudio (Canvas + corte + pausas + WAV)
+        var importBtn = document.getElementById('importAudioBtn');
+        var importInput = document.getElementById('importAudioInput');
+        if (importBtn && importInput) {
+          importBtn.addEventListener('click', function () {
+            importInput.click();
           });
+          importInput.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (file) loadBlobIntoEditor(file);
+          });
+        }
+        var waveCanvas = document.getElementById('waveCanvas');
+        function wavePosToSec(evt) {
+          if (!editedBuffer || !editedBuffer.duration) return 0;
+          var rect = waveCanvas.getBoundingClientRect();
+          var x = Math.max(0, Math.min(rect.width, evt.clientX - rect.left));
+          return (x / rect.width) * editedBuffer.duration;
+        }
+        if (waveCanvas) {
+          waveCanvas.addEventListener('mousedown', function (e) {
+            if (!editedBuffer) return;
+            isDraggingWave = true;
+            selStart = wavePosToSec(e);
+            selEnd = selStart;
+            drawWaveform();
+          });
+          waveCanvas.addEventListener('mousemove', function (e) {
+            if (!isDraggingWave || !editedBuffer) return;
+            selEnd = wavePosToSec(e);
+            var selEl = document.getElementById('selectionInfo');
+            if (selEl) selEl.textContent = 'Seleção: ' + Math.min(selStart, selEnd).toFixed(2) + 's – ' + Math.max(selStart, selEnd).toFixed(2) + 's';
+            drawWaveform();
+          });
+        }
+        window.addEventListener('mouseup', function () { isDraggingWave = false; });
+
+        document.getElementById('cutSelectionBtn').addEventListener('click', function () {
+          if (!editedBuffer || selStart === null || selEnd === null || Math.abs(selEnd - selStart) < 0.05) {
+            toast('Arraste na forma de onda para selecionar o trecho.', true);
+            return;
+          }
+          editedUndoStack.push(editedBuffer);
+          editedBuffer = cutRangeFromBuffer(editedBuffer, Math.min(selStart, selEnd), Math.max(selStart, selEnd));
+          selStart = null;
+          selEnd = null;
+          document.getElementById('selectionInfo').textContent = 'Seleção: nenhuma';
+          enableEditorButtons();
+          toast('Trecho cortado com emenda suave (10ms)!');
         });
 
-        document.getElementById('stopRecordBtn').addEventListener('click', function () {
-          if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-          clearInterval(recTimerInterval);
-          document.getElementById('recordBtn').disabled = false;
-          document.getElementById('stopRecordBtn').disabled = true;
-          document.getElementById('markErrorBtn').disabled = true;
+        document.getElementById('autoPauseCutBtn').addEventListener('click', function () {
+          if (!editedBuffer) return;
+          editedUndoStack.push(editedBuffer);
+          var data = editedBuffer.getChannelData(0);
+          var sr = editedBuffer.sampleRate;
+          var minPause = Math.floor(sr * 0.8);
+          var thresh = 0.015;
+          var ranges = [];
+          var start = -1;
+          for (var i = 0; i < data.length; i += 200) {
+            if (Math.abs(data[i]) < thresh) {
+              if (start === -1) start = i;
+            } else {
+              if (start !== -1 && (i - start) >= minPause) {
+                ranges.push([start / sr + 0.12, i / sr - 0.12]);
+              }
+              start = -1;
+            }
+          }
+          if (ranges.length === 0) {
+            toast('Nenhuma pausa longa (>0,8s) encontrada.');
+            editedUndoStack.pop();
+            return;
+          }
+          for (var r = ranges.length - 1; r >= 0; r--) {
+            if (ranges[r][1] > ranges[r][0]) editedBuffer = cutRangeFromBuffer(editedBuffer, ranges[r][0], ranges[r][1]);
+          }
+          enableEditorButtons();
+          toast(ranges.length + ' pausa(s) longa(s) encurtada(s)!');
         });
 
-        document.getElementById('markErrorBtn').addEventListener('click', function () {
-          var s = Math.max(0, Math.floor((Date.now() - recStartTime) / 1000) - 2);
-          errorMarkers.push(s);
-          var btn = document.createElement('button');
-          btn.className = 'badge badge-warn';
-          btn.style.cursor = 'pointer';
-          btn.style.border = 'none';
-          btn.textContent = '⚑ ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-          btn.addEventListener('click', function () {
-            var audio = document.getElementById('recordedAudio');
-            audio.currentTime = s;
-            audio.play();
-          });
-          document.getElementById('errorMarkersList').appendChild(btn);
-          toast('Erro marcado em ' + s + 's');
+        document.getElementById('undoAudioBtn').addEventListener('click', function () {
+          if (editedUndoStack.length === 0) return;
+          editedBuffer = editedUndoStack.pop();
+          enableEditorButtons();
+          toast('Corte desfeito!');
+        });
+
+        document.getElementById('playEditedBtn').addEventListener('click', function () {
+          if (!editedBuffer) return;
+          if (activeSource) { try { activeSource.stop(); } catch (e) {} }
+          var ctx = ensureAudioCtx();
+          activeSource = ctx.createBufferSource();
+          activeSource.buffer = editedBuffer;
+          activeSource.connect(ctx.destination);
+          activeSource.start(0);
+        });
+
+        document.getElementById('stopEditedBtn').addEventListener('click', function () {
+          if (activeSource) { try { activeSource.stop(); } catch (e) {} activeSource = null; }
+        });
+
+        document.getElementById('exportWavBtn').addEventListener('click', function () {
+          if (!editedBuffer) return;
+          var wav = bufferToWavBlob(editedBuffer);
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(wav);
+          a.download = 'esverdeando-ep-' + getActiveEp().number + '-editado.wav';
+          a.click();
+          toast('WAV editado exportado!');
         });
 
         // Spotify
-        document.getElementById('copySpotifyBtn').addEventListener('click', function () {
-          var ep = getActiveEp();
-          var txt = (ep.spotifyDesc || '') + (ep.spotifySources ? '\n\nFontes:\n' + ep.spotifySources : '');
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(function () { toast('Descrição copiada!'); });
-          }
-        });
-
-        // Cortes
-        document.getElementById('addClipBtn').addEventListener('click', function () {
-          getActiveEp().clips.push({ hook: '', body: '' });
-          saveState();
-          renderClips();
-        });
-
-        // Capa
-        document.getElementById('coverFileInput').addEventListener('change', function (e) {
-          var file = e.target.files && e.target.files[0];
-          if (!file) return;
-          var img = new Image();
-          img.onload = function () { coverImg = img; drawCover(); };
-          img.src = URL.createObjectURL(file);
-        });
-        document.getElementById('badgeCornerSelect').addEventListener('change', drawCover);
-        document.getElementById('downloadCoverBtn').addEventListener('click', function () {
-          var out = document.createElement('canvas');
-          out.width = 1500;
-          out.height = 1500;
-          var ctx = out.getContext('2d');
-          ctx.drawImage(document.getElementById('coverCanvas'), 0, 0, 1500, 1500);
-          var a = document.createElement('a');
-          a.download = 'esverdeando-ep-' + getActiveEp().number + '.png';
-          a.href = out.toDataURL('image/png');
-          a.click();
-          toast('Capa PNG 1500×1500 baixada!');
-        });
-
-        // Backup
-        document.getElementById('exportBackupBtn').addEventListener('click', function () {
-          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'esverdeando-backup.json';
-          a.click();
-          toast('Backup JSON baixado!');
-        });
-
-        // Modal IA
-        document.getElementById('openAiModalBtn').addEventListener('click', function () {
-          document.getElementById('geminiKeyInput').value = safeGet(AI_KEY_STORAGE) || '';
-          document.getElementById('geminiModelSelect').value = safeGet(AI_MODEL_STORAGE) || 'gemini-3.8-flash';
-          document.getElementById('aiTestOutput').textContent = '';
-          document.getElementById('aiModal').classList.add('open');
-        });
-        document.getElementById('closeAiModalBtn').addEventListener('click', function () {
-          document.getElementById('aiModal').classList.remove('open');
-        });
-        document.getElementById('saveAiBtn').addEventListener('click', function () {
-          var key = document.getElementById('geminiKeyInput').value.trim();
-          var model = document.getElementById('geminiModelSelect').value;
-          if (key) safeSet(AI_KEY_STORAGE, key); else safeRemove(AI_KEY_STORAGE);
-          safeSet(AI_MODEL_STORAGE, model);
-          updateAiIndicator();
-          document.getElementById('aiModal').classList.remove('open');
-          toast('Configuração da IA salva!');
-        });
-        document.getElementById('clearAiKeyBtn').addEventListener('click', function () {
-          safeRemove(AI_KEY_STORAGE);
-          document.getElementById('geminiKeyInput').value = '';
-          updateAiIndicator();
-          toast('Chave removida (modo local ativo).');
-        });
-        document.getElementById('testAiBtn').addEventListener('click', function () {
-          var out = document.getElementById('aiTestOutput');
-          safeSet(AI_KEY_STORAGE, document.getElementById('geminiKeyInput').value.trim());
-          safeSet(AI_MODEL_STORAGE, document.getElementById('geminiModelSelect').value);
-          out.textContent = '⏳ Testando conexão...';
-          callGemini('Responda apenas: OK')
-            .then(function () { out.style.color = '#159A47'; out.textContent = '✅ Conexão funcionando!'; updateAiIndicator(); })
-            .catch(function (err) { out.style.color = '#E85D2A'; out.textContent = '❌ Falha: ' + err.message; });
-        });
-      }
-
-      function initLogo() {
-        var box = document.getElementById('sidebarLogoBox');
-        box.innerHTML = PLAY_SVG;
-        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-          var img = new Image();
-          img.onload = function () { box.innerHTML = ''; box.appendChild(img); drawCover(); };
-          img.src = './logo-play.png';
+<!-- ... existing code ... -->
+        // Capa & Previews
+        var coverInput = document.getElementById('coverFileInput');
+        if (coverInput) {
+          coverInput.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              coverDataUrl = ev.target.result;
+              updatePreviews();
+              toast('Capa carregada nos previews!');
+            };
+            reader.readAsDataURL(file);
+          });
         }
-      }
-
-      function initApp() {
-        loadState();
-        initLogo();
-        bindEvents();
-        renderAll();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
-    })();
-  </script>
-</body>
-</html>
