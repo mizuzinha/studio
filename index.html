@@ -63,6 +63,36 @@
       margin: 0;
     }
 
+    /* Pictogramas (estilo geométrico japonês Tóquio 1964) */
+    .picto {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.14em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .picto-fill {
+      fill: currentColor;
+      stroke: none;
+    }
+    .picto-sm {
+      width: 14px;
+      height: 14px;
+    }
+    .picto-md {
+      width: 18px;
+      height: 18px;
+    }
+    .picto-lg {
+      width: 20px;
+      height: 20px;
+    }
+
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -157,14 +187,17 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 4px;
       transition: 0.15s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
     .nav-btn .nav-ico {
-      font-size: 16px;
-      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
     }
 
     .nav-btn:hover {
@@ -245,6 +278,9 @@
       font-weight: 800;
       color: var(--esv-papel);
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .card-desc {
@@ -467,7 +503,7 @@
     /* Toast */
     .toast-wrap {
       position: fixed;
-      bottom: 18px;
+      bottom: 82px;
       right: 18px;
       display: flex;
       flex-direction: column;
@@ -484,11 +520,16 @@
       font-size: 13px;
       font-weight: 600;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .toast.err {
       border-color: var(--esv-rec);
       background: #3A1912;
+    }
+
     /* Responsive (iPhone & iPad) */
     @media (max-width: 860px) {
       .topbar { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
@@ -504,7 +545,6 @@
     @media (max-width: 480px) {
       .topbar-ep { max-width: 46vw; }
       .nav-btn { font-size: 10px; padding: 6px 2px; }
-      .nav-btn .nav-ico { font-size: 15px; }
       .btn { width: 100%; justify-content: center; }
       .row .btn-sm { width: auto; }
       .topbar .btn-sm { width: auto; }
@@ -514,13 +554,133 @@
   </style>
 </head>
 <body>
+  <!-- Biblioteca de Pictogramas SVG (inspiração japonesa: traço geométrico, silhueta limpa) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="p-episodes" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="6" height="16" rx="1.5"/>
+      <rect x="14" y="4" width="6" height="16" rx="1.5"/>
+      <line x1="7" y1="8" x2="7" y2="12"/>
+      <line x1="17" y1="8" x2="17" y2="12"/>
+    </symbol>
+    <symbol id="p-script" viewBox="0 0 24 24">
+      <rect x="5" y="3" width="14" height="18" rx="2"/>
+      <line x1="9" y1="8" x2="15" y2="8"/>
+      <line x1="9" y1="12" x2="15" y2="12"/>
+      <line x1="9" y1="16" x2="13" y2="16"/>
+    </symbol>
+    <symbol id="p-mic" viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3"/>
+      <path d="M5 11a7 7 0 0 0 14 0"/>
+      <line x1="12" y1="18" x2="12" y2="21"/>
+      <line x1="8.5" y1="21" x2="15.5" y2="21"/>
+    </symbol>
+    <symbol id="p-headphones" viewBox="0 0 24 24">
+      <path d="M4 15v-3a8 8 0 0 1 16 0v3"/>
+      <rect x="3" y="14" width="4" height="6" rx="1.5"/>
+      <rect x="17" y="14" width="4" height="6" rx="1.5"/>
+    </symbol>
+    <symbol id="p-scissors" viewBox="0 0 24 24">
+      <circle cx="6.5" cy="6.5" r="2.5"/>
+      <circle cx="6.5" cy="17.5" r="2.5"/>
+      <line x1="8.5" y1="8" x2="20" y2="19"/>
+      <line x1="8.5" y1="16" x2="20" y2="5"/>
+    </symbol>
+    <symbol id="p-frame" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <circle cx="9" cy="10" r="2"/>
+      <path d="M21 16l-5-5-9 9"/>
+    </symbol>
+    <symbol id="p-spark" viewBox="0 0 24 24">
+      <path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1L12 3z"/>
+    </symbol>
+    <symbol id="p-clean" viewBox="0 0 24 24">
+      <path d="M4 18h16"/>
+      <path d="M7 18l3-9h4l3 9"/>
+      <line x1="12" y1="3" x2="12" y2="9"/>
+    </symbol>
+    <symbol id="p-file" viewBox="0 0 24 24">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/>
+      <path d="M14 3v5h5"/>
+    </symbol>
+    <symbol id="p-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6"/>
+      <line x1="15.2" y1="15.2" x2="20.5" y2="20.5"/>
+    </symbol>
+    <symbol id="p-bolt" viewBox="0 0 24 24">
+      <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>
+    </symbol>
+    <symbol id="p-pen" viewBox="0 0 24 24">
+      <path d="M15 4l5 5-11 11H4v-5L15 4z"/>
+      <line x1="13" y1="6" x2="18" y2="11"/>
+    </symbol>
+    <symbol id="p-undo" viewBox="0 0 24 24">
+      <path d="M4 9h10a5 5 0 0 1 0 10h-2"/>
+      <polyline points="8 5 4 9 8 13"/>
+    </symbol>
+    <symbol id="p-play" viewBox="0 0 24 24">
+      <polygon points="6 4 20 12 6 20 6 4"/>
+    </symbol>
+    <symbol id="p-pause" viewBox="0 0 24 24">
+      <rect x="6" y="4" width="4" height="16" rx="1"/>
+      <rect x="14" y="4" width="4" height="16" rx="1"/>
+    </symbol>
+    <symbol id="p-stop" viewBox="0 0 24 24">
+      <rect x="5" y="5" width="14" height="14" rx="2"/>
+    </symbol>
+    <symbol id="p-rec" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7"/>
+    </symbol>
+    <symbol id="p-flag" viewBox="0 0 24 24">
+      <line x1="5" y1="3" x2="5" y2="21"/>
+      <path d="M5 4h13l-3 4.5L18 13H5"/>
+    </symbol>
+    <symbol id="p-folder" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+    </symbol>
+    <symbol id="p-download" viewBox="0 0 24 24">
+      <line x1="12" y1="3" x2="12" y2="15"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <path d="M4 19h16"/>
+    </symbol>
+    <symbol id="p-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1"/>
+    </symbol>
+    <symbol id="p-plug" viewBox="0 0 24 24">
+      <path d="M9 3v5M15 3v5"/>
+      <path d="M6 8h12v3a6 6 0 0 1-12 0V8z"/>
+      <line x1="12" y1="17" x2="12" y2="21"/>
+    </symbol>
+    <symbol id="p-check" viewBox="0 0 24 24">
+      <polyline points="4 12 9.5 17.5 20 6.5"/>
+    </symbol>
+    <symbol id="p-close" viewBox="0 0 24 24">
+      <line x1="6" y1="6" x2="18" y2="18"/>
+      <line x1="18" y1="6" x2="6" y2="18"/>
+    </symbol>
+    <symbol id="p-arrow-r" viewBox="0 0 24 24">
+      <line x1="4" y1="12" x2="20" y2="12"/>
+      <polyline points="14 6 20 12 14 18"/>
+    </symbol>
+    <symbol id="p-arrow-l" viewBox="0 0 24 24">
+      <line x1="20" y1="12" x2="4" y2="12"/>
+      <polyline points="10 6 4 12 10 18"/>
+    </symbol>
+    <symbol id="p-plus" viewBox="0 0 24 24">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+  </svg>
+
   <div class="app-shell">
     <!-- MAIN (sem sidebar) -->
     <main class="main">
       <header class="topbar">
         <div class="brand">
           <img src="./logo-play.png" alt="Logo Esverdeando" class="brand-logo" id="brandLogoImg" onerror="this.style.display='none'; document.getElementById('brandLogoFallback').style.display='flex';" />
-          <div id="brandLogoFallback" class="brand-logo" style="display:none;align-items:center;justify-content:center;background:#0F3D22;border:1px solid var(--esv-broto);font-size:18px;">▶️</div>
+          <div id="brandLogoFallback" class="brand-logo" style="display:none;align-items:center;justify-content:center;background:#0F3D22;border:1px solid var(--esv-broto);color:var(--esv-broto);">
+            <svg class="picto picto-md picto-fill"><use href="#p-play"/></svg>
+          </div>
           <div style="min-width:0;">
             <div class="brand-title">ESVERDEANDO</div>
             <div class="topbar-ep" id="activeEpHeader">Ep. 1 — Fundamentos da Sustentabilidade</div>
@@ -528,7 +688,7 @@
         </div>
         <div class="row">
           <span class="badge" id="aiStatusBadge">Modo Local</span>
-          <button class="btn btn-sm" id="openAiModalBtn">✨ IA</button>
+          <button class="btn btn-sm" id="openAiModalBtn"><svg class="picto picto-sm"><use href="#p-spark"/></svg> IA</button>
         </div>
       </header>
 
@@ -538,10 +698,10 @@
           <div class="card">
             <div class="row-between" style="margin-bottom:8px;">
               <div>
-                <h2 class="card-title">Episódios do Esverdeando</h2>
+                <h2 class="card-title"><svg class="picto picto-md"><use href="#p-episodes"/></svg> Episódios do Esverdeando</h2>
                 <p class="card-desc" style="margin-bottom:0;">Toque em um episódio para abrir o capítulo, roteiro, gravação, legenda e previews dele.</p>
               </div>
-              <button class="btn btn-primary btn-sm" id="addEpisodeBtn">+ Novo Episódio</button>
+              <button class="btn btn-primary btn-sm" id="addEpisodeBtn"><svg class="picto picto-sm"><use href="#p-plus"/></svg> Novo Episódio</button>
             </div>
             <div class="ep-grid" id="episodeList"></div>
           </div>
@@ -562,8 +722,8 @@
               <div class="row-between" style="margin-bottom:8px;">
                 <h2 class="card-title" style="margin:0;">1. Cole o Capítulo Cru do TCC</h2>
                 <div class="row">
-                  <button class="btn btn-sm" id="cleanPdfBtn">🧹 Limpar Quebras de PDF</button>
-                  <button class="btn btn-sm" id="loadSampleBtn">📄 Carregar Exemplo Ep. 1</button>
+                  <button class="btn btn-sm" id="cleanPdfBtn"><svg class="picto picto-sm"><use href="#p-clean"/></svg> Limpar Quebras de PDF</button>
+                  <button class="btn btn-sm" id="loadSampleBtn"><svg class="picto picto-sm"><use href="#p-file"/></svg> Carregar Exemplo Ep. 1</button>
                 </div>
               </div>
               <p class="card-desc">Cole o texto original. Você pode rodar só a auditoria para revisar item por item, ou rodar o pacote completo (atualizado + roteiro completo + Spotify + cortes) de uma vez só.</p>
@@ -571,8 +731,8 @@
               <div class="row-between" style="margin-top:12px;">
                 <span class="badge" id="rawStats">0 palavras</span>
                 <div class="row">
-                  <button class="btn" id="analyzeBtn">🔍 Só Auditar (Etapa 2)</button>
-                  <button class="btn btn-primary" id="runAllGeminiBtn">🚀 Rodar Pacote Completo (Atualizado + Roteiro + Spotify + Cortes)</button>
+                  <button class="btn" id="analyzeBtn"><svg class="picto picto-sm"><use href="#p-search"/></svg> Só Auditar (Etapa 2)</button>
+                  <button class="btn btn-primary" id="runAllGeminiBtn"><svg class="picto picto-sm"><use href="#p-bolt"/></svg> Rodar Pacote Completo (Atualizado + Roteiro + Spotify + Cortes)</button>
                 </div>
               </div>
             </div>
@@ -583,13 +743,13 @@
             <div class="card">
               <div class="row-between" style="margin-bottom:8px;">
                 <h2 class="card-title" style="margin:0;">2. Auditoria &amp; Atualizações para 2026</h2>
-                <button class="btn btn-sm" id="addAuditNoteBtn">+ Adicionar Nota Manual</button>
+                <button class="btn btn-sm" id="addAuditNoteBtn"><svg class="picto picto-sm"><use href="#p-plus"/></svg> Adicionar Nota Manual</button>
               </div>
               <p class="card-desc">Marque o que você quer aplicar ao capítulo antes de gerar a versão atualizada.</p>
               <div id="auditList"></div>
               <div class="row-between" style="margin-top:12px;">
-                <button class="btn" onclick="setStep(1)">← Voltar</button>
-                <button class="btn btn-primary" id="generateUpdatedBtn">✨ Gerar Episódio Atualizado →</button>
+                <button class="btn" onclick="setStep(1)"><svg class="picto picto-sm"><use href="#p-arrow-l"/></svg> Voltar</button>
+                <button class="btn btn-primary" id="generateUpdatedBtn"><svg class="picto picto-sm"><use href="#p-spark"/></svg> Gerar Episódio Atualizado <svg class="picto picto-sm"><use href="#p-arrow-r"/></svg></button>
               </div>
             </div>
           </div>
@@ -611,8 +771,8 @@
                 </div>
               </div>
               <div class="row-between" style="margin-top:12px;">
-                <button class="btn" onclick="setStep(2)">← Voltar</button>
-                <button class="btn btn-primary" id="generateScriptBtn">✍️ Gerar Roteiro Completo →</button>
+                <button class="btn" onclick="setStep(2)"><svg class="picto picto-sm"><use href="#p-arrow-l"/></svg> Voltar</button>
+                <button class="btn btn-primary" id="generateScriptBtn"><svg class="picto picto-sm"><use href="#p-pen"/></svg> Gerar Roteiro Completo <svg class="picto picto-sm"><use href="#p-arrow-r"/></svg></button>
               </div>
             </div>
           </div>
@@ -626,15 +786,15 @@
                   <button class="btn btn-sm" onclick="insertScriptTag('[BORDÃO] ')">+ [BORDÃO]</button>
                   <button class="btn btn-sm" onclick="insertScriptTag('[PAUSA] ')">+ [PAUSA]</button>
                   <button class="btn btn-sm" onclick="insertScriptTag('[ÊNFASE] ')">+ [ÊNFASE]</button>
-                  <button class="btn btn-sm" id="undoScriptBtn" disabled>↩️ Desfazer</button>
+                  <button class="btn btn-sm" id="undoScriptBtn" disabled><svg class="picto picto-sm"><use href="#p-undo"/></svg> Desfazer</button>
                 </div>
               </div>
               <textarea id="scriptInput" class="code-area" style="min-height:280px;" placeholder="Monte ou gere seu roteiro aqui..."></textarea>
               <div class="row-between" style="margin-top:12px;">
                 <span class="badge" id="scriptStats">0 palavras • ~0 min</span>
                 <div class="row">
-                  <button class="btn" id="polishSpeechBtn">🪄 Arrumar falas pro meu jeito (Gemini)</button>
-                  <button class="btn btn-dark" id="goToRecordBtn">🚀 Ir para Gravação &amp; Edição →</button>
+                  <button class="btn" id="polishSpeechBtn"><svg class="picto picto-sm"><use href="#p-spark"/></svg> Arrumar falas pro meu jeito (Gemini)</button>
+                  <button class="btn btn-dark" id="goToRecordBtn"><svg class="picto picto-sm"><use href="#p-mic"/></svg> Ir para Gravação &amp; Edição <svg class="picto picto-sm"><use href="#p-arrow-r"/></svg></button>
                 </div>
               </div>
             </div>
@@ -646,14 +806,14 @@
           <div class="card">
             <div class="row-between">
               <div>
-                <h2 class="card-title">🎙️ Teleprompter &amp; Gravação</h2>
+                <h2 class="card-title"><svg class="picto picto-md"><use href="#p-mic"/></svg> Teleprompter &amp; Gravação</h2>
                 <p class="card-desc" style="margin-bottom:0;">Aperte gravar, acompanhe o texto e marque erros com recuo automático (-2s).</p>
               </div>
               <div class="row">
-                <button class="btn btn-rec" id="recordBtn">● Gravar</button>
-                <button class="btn" id="stopRecBtn" disabled>■ Parar</button>
-                <button class="btn" id="markErrorBtn" disabled>🚩 Marcar Erro (-2s)</button>
-                <button class="btn btn-sm" id="tpPlayBtn">▶ Rolar Texto</button>
+                <button class="btn btn-rec" id="recordBtn"><svg class="picto picto-sm picto-fill"><use href="#p-rec"/></svg> Gravar</button>
+                <button class="btn" id="stopRecBtn" disabled><svg class="picto picto-sm picto-fill"><use href="#p-stop"/></svg> Parar</button>
+                <button class="btn" id="markErrorBtn" disabled><svg class="picto picto-sm"><use href="#p-flag"/></svg> Marcar Erro (-2s)</button>
+                <button class="btn btn-sm" id="tpPlayBtn"><svg class="picto picto-sm picto-fill"><use href="#p-play"/></svg> Rolar Texto</button>
                 <span class="badge font-mono" id="recTimer">00:00</span>
               </div>
             </div>
@@ -664,21 +824,21 @@
               <audio id="recordedAudio" controls style="width:100%;margin-bottom:10px;"></audio>
               <div class="row-between">
                 <div class="row" id="errorMarkersList"></div>
-                <a class="btn btn-primary btn-sm" id="downloadAudioBtn" download="esverdeando-ep.webm">⬇️ Baixar Áudio Bruto</a>
+                <a class="btn btn-primary btn-sm" id="downloadAudioBtn" download="esverdeando-ep.webm"><svg class="picto picto-sm"><use href="#p-download"/></svg> Baixar Áudio Bruto</a>
               </div>
             </div>
           </div>
 
           <div class="card">
             <div class="row-between" style="margin-bottom:8px;">
-              <h2 class="card-title" style="margin:0;">✂️ Editor de Áudio (Voltar após enhance/ruído e cortar pausas)</h2>
+              <h2 class="card-title" style="margin:0;"><svg class="picto picto-md"><use href="#p-scissors"/></svg> Editor de Áudio (Voltar após enhance/ruído e cortar pausas)</h2>
               <div class="row">
                 <input type="file" id="importAudioInput" accept="audio/*" style="display:none;" />
-                <button class="btn btn-sm" id="importAudioBtn">📂 Subir Áudio (ex: pós-Enhance)</button>
-                <button class="btn btn-sm" id="cutSelectionBtn" disabled>✂️ Cortar Seleção</button>
-                <button class="btn btn-sm" id="autoPauseCutBtn" disabled>🧹 Cortar Pausas Longas</button>
-                <button class="btn btn-sm" id="undoAudioBtn" disabled>↩️ Desfazer</button>
-                <button class="btn btn-primary btn-sm" id="exportWavBtn" disabled>⬇️ Exportar WAV</button>
+                <button class="btn btn-sm" id="importAudioBtn"><svg class="picto picto-sm"><use href="#p-folder"/></svg> Subir Áudio (ex: pós-Enhance)</button>
+                <button class="btn btn-sm" id="cutSelectionBtn" disabled><svg class="picto picto-sm"><use href="#p-scissors"/></svg> Cortar Seleção</button>
+                <button class="btn btn-sm" id="autoPauseCutBtn" disabled><svg class="picto picto-sm"><use href="#p-clean"/></svg> Cortar Pausas Longas</button>
+                <button class="btn btn-sm" id="undoAudioBtn" disabled><svg class="picto picto-sm"><use href="#p-undo"/></svg> Desfazer</button>
+                <button class="btn btn-primary btn-sm" id="exportWavBtn" disabled><svg class="picto picto-sm"><use href="#p-download"/></svg> Exportar WAV</button>
               </div>
             </div>
             <p class="card-desc">Arraste na forma de onda para selecionar um trecho ou pausa. As bandeirinhas marcadas durante a gravação aparecem em coral. Todos os cortes usam emenda suave (10ms) para evitar estalos.</p>
@@ -686,8 +846,8 @@
               <canvas id="waveCanvas" width="1000" height="150" style="width:100%;height:140px;display:block;cursor:crosshair;border-radius:8px;"></canvas>
               <div class="row-between" style="margin-top:8px;color:var(--esv-papel);font-size:12px;">
                 <div class="row">
-                  <button class="btn btn-sm" id="playEditedBtn" disabled>▶ Ouvir Editado</button>
-                  <button class="btn btn-sm" id="stopEditedBtn" disabled>■ Parar</button>
+                  <button class="btn btn-sm" id="playEditedBtn" disabled><svg class="picto picto-sm picto-fill"><use href="#p-play"/></svg> Ouvir Editado</button>
+                  <button class="btn btn-sm" id="stopEditedBtn" disabled><svg class="picto picto-sm picto-fill"><use href="#p-stop"/></svg> Parar</button>
                   <span id="editorInfo">Nenhum áudio carregado no editor ainda.</span>
                 </div>
                 <span class="font-mono" id="selectionInfo">Seleção: nenhuma</span>
@@ -700,8 +860,8 @@
         <section class="tab-panel" id="tab-spotify">
           <div class="card">
             <div class="row-between" style="margin-bottom:8px;">
-              <h2 class="card-title" style="margin:0;">Legenda &amp; Descrição do Spotify</h2>
-              <button class="btn btn-sm btn-primary" id="copySpotifyBtn">📋 Copiar Legenda</button>
+              <h2 class="card-title" style="margin:0;"><svg class="picto picto-md"><use href="#p-headphones"/></svg> Legenda &amp; Descrição do Spotify</h2>
+              <button class="btn btn-sm btn-primary" id="copySpotifyBtn"><svg class="picto picto-sm"><use href="#p-copy"/></svg> Copiar Legenda</button>
             </div>
             <p class="card-desc">Edite aqui a legenda oficial que vai para o Spotify (e aparece automaticamente no Preview da Aba 5).</p>
             <textarea id="spotifyDescInput" class="code-area" placeholder="Escreva ou gere a legenda do episódio para o Spotify..."></textarea>
@@ -712,8 +872,8 @@
         <section class="tab-panel" id="tab-cortes">
           <div class="card">
             <div class="row-between" style="margin-bottom:10px;">
-              <h2 class="card-title" style="margin:0;">Cortes para Instagram Reels &amp; TikTok</h2>
-              <button class="btn btn-sm btn-primary" id="addClipBtn">+ Novo Corte</button>
+              <h2 class="card-title" style="margin:0;"><svg class="picto picto-md"><use href="#p-scissors"/></svg> Cortes para Instagram Reels &amp; TikTok</h2>
+              <button class="btn btn-sm btn-primary" id="addClipBtn"><svg class="picto picto-sm"><use href="#p-plus"/></svg> Novo Corte</button>
             </div>
             <div id="clipsList"></div>
           </div>
@@ -724,7 +884,7 @@
           <div class="card">
             <div class="row-between">
               <div>
-                <h2 class="card-title">Upload da Capa do Episódio &amp; Previews</h2>
+                <h2 class="card-title"><svg class="picto picto-md"><use href="#p-frame"/></svg> Upload da Capa do Episódio &amp; Previews</h2>
                 <p class="card-desc" style="margin-bottom:0;">Suba a capa que você criou para visualizar instantaneamente como ela e a legenda vão aparecer no Spotify, no Instagram Reels e no TikTok.</p>
               </div>
               <div class="row">
@@ -736,7 +896,7 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
             <!-- Preview Spotify -->
             <div class="card" style="background:#121212;color:#fff;border-color:#2a2a2a;">
-              <div style="font-size:11px;font-weight:700;color:#1DB954;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;">● Preview Spotify</div>
+              <div style="font-size:11px;font-weight:700;color:#1DB954;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;"><svg class="picto picto-sm picto-fill"><use href="#p-rec"/></svg> Preview Spotify</div>
               <div style="aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#222;margin-bottom:12px;display:flex;align-items:center;justify-content:center;">
                 <img id="prevSpotifyImg" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Capa Spotify" />
                 <span id="prevSpotifyEmpty" style="font-size:12px;color:#888;">Suba a capa acima</span>
@@ -748,7 +908,7 @@
 
             <!-- Preview Instagram Reels -->
             <div class="card" style="background:#000;color:#fff;border-color:#2a2a2a;padding:12px;">
-              <div style="font-size:11px;font-weight:700;color:#FFB2B5;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">● Preview Instagram Reels</div>
+              <div style="font-size:11px;font-weight:700;color:#FFB2B5;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><svg class="picto picto-sm picto-fill"><use href="#p-rec"/></svg> Preview Instagram Reels</div>
               <div style="position:relative;aspect-ratio:9/16;max-height:420px;margin:0 auto;border-radius:12px;overflow:hidden;background:#1A2618;">
                 <img id="prevReelsImg" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Preview Reels" />
                 <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0) 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;">
@@ -760,7 +920,7 @@
 
             <!-- Preview TikTok -->
             <div class="card" style="background:#000;color:#fff;border-color:#2a2a2a;padding:12px;">
-              <div style="font-size:11px;font-weight:700;color:#3D9FA0;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;">● Preview TikTok</div>
+              <div style="font-size:11px;font-weight:700;color:#3D9FA0;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><svg class="picto picto-sm picto-fill"><use href="#p-rec"/></svg> Preview TikTok</div>
               <div style="position:relative;aspect-ratio:9/16;max-height:420px;margin:0 auto;border-radius:12px;overflow:hidden;background:#0F3D22;">
                 <img id="prevTikTokImg" style="width:100%;height:100%;object-fit:cover;display:none;" alt="Preview TikTok" />
                 <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0) 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;">
@@ -774,30 +934,30 @@
       </div>
     </main>
 
-    <!-- MENU INFERIOR FIXO -->
+    <!-- MENU INFERIOR FIXO (Pictogramas) -->
     <nav class="bottom-nav" id="tabsBar" aria-label="Navegação principal">
       <button class="nav-btn" data-tab="episodios">
-        <span class="nav-ico">📚</span>
+        <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-episodes"/></svg></span>
         <span>Episódios</span>
       </button>
       <button class="nav-btn active" data-tab="oficina">
-        <span class="nav-ico">📝</span>
+        <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-script"/></svg></span>
         <span>Roteiro</span>
       </button>
       <button class="nav-btn" data-tab="gravar">
-        <span class="nav-ico">🎙️</span>
+        <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-mic"/></svg></span>
         <span>Gravar</span>
       </button>
       <button class="nav-btn" data-tab="spotify">
-        <span class="nav-ico">🎧</span>
+        <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-headphones"/></svg></span>
         <span>Spotify</span>
       </button>
       <button class="nav-btn" data-tab="cortes">
-        <span class="nav-ico">✂️</span>
+        <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-scissors"/></svg></span>
         <span>Cortes</span>
       </button>
       <button class="nav-btn" data-tab="capa">
-        <span class="nav-ico">🖼️</span>
+        <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-frame"/></svg></span>
         <span>Previews</span>
       </button>
     </nav>
@@ -807,8 +967,8 @@
   <div class="modal-backdrop" id="aiModal">
     <div class="modal-card">
       <div class="row-between" style="margin-bottom:10px;">
-        <h3 style="font-size:18px;">✨ IA do Estúdio (Gemini)</h3>
-        <button class="btn btn-sm" id="closeAiModalBtn">✕</button>
+        <h3 style="font-size:18px;display:flex;align-items:center;gap:8px;"><svg class="picto picto-md"><use href="#p-spark"/></svg> IA do Estúdio (Gemini)</h3>
+        <button class="btn btn-sm" id="closeAiModalBtn"><svg class="picto picto-sm"><use href="#p-close"/></svg></button>
       </div>
       <p class="card-desc">Cole sua chave gratuita do Google AI Studio. Ela fica salva apenas no seu navegador.</p>
       <div style="display:grid;gap:10px;">
@@ -825,8 +985,8 @@
           </select>
         </div>
         <div class="row-between" style="margin-top:6px;">
-          <button class="btn btn-sm" id="testAiBtn">🔌 Testar Conexão</button>
-          <button class="btn btn-primary btn-sm" id="saveAiBtn">Salvar</button>
+          <button class="btn btn-sm" id="testAiBtn"><svg class="picto picto-sm"><use href="#p-plug"/></svg> Testar Conexão</button>
+          <button class="btn btn-primary btn-sm" id="saveAiBtn"><svg class="picto picto-sm"><use href="#p-check"/></svg> Salvar</button>
         </div>
       </div>
     </div>
@@ -860,6 +1020,10 @@
         { number: 17, title: 'A Sexta Extinção: Clima e Invasoras' },
         { number: 18, title: 'A Sexta Extinção: Ponto de Inflexão?' }
       ];
+
+      function icon(id, cls) {
+        return '<svg class="picto ' + (cls || 'picto-sm') + '"><use href="#p-' + id + '"/></svg>';
+      }
 
       function safeGet(k) {
         try { return localStorage.getItem(k); } catch (e) { return null; }
@@ -930,7 +1094,8 @@
         if (!wrap) return;
         var el = document.createElement('div');
         el.className = 'toast' + (isErr ? ' err' : '');
-        el.textContent = msg;
+        el.innerHTML = icon(isErr ? 'close' : 'check', 'picto-sm') + '<span></span>';
+        el.querySelector('span').textContent = msg;
         wrap.appendChild(el);
         setTimeout(function () {
           if (el.parentNode) el.parentNode.removeChild(el);
@@ -980,7 +1145,7 @@
         var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
         var badge = document.getElementById('aiStatusBadge');
         if (!badge) return;
-        badge.textContent = hasKey ? '✨ Gemini Ativo' : 'Modo Local';
+        badge.innerHTML = hasKey ? (icon('spark', 'picto-sm') + ' Gemini Ativo') : 'Modo Local';
         badge.className = hasKey ? 'badge' : 'badge badge-warn';
       }
 
@@ -1060,7 +1225,7 @@
           var card = document.createElement('div');
           card.style.cssText = 'border:1px solid var(--esv-borda);border-radius:10px;padding:12px;margin-bottom:10px;background:rgba(15,26,14,0.45);';
           card.innerHTML =
-            '<div class="row-between" style="margin-bottom:6px;"><strong style="font-size:13px;color:var(--esv-broto);">Corte ' + (idx + 1) + '</strong><button class="btn btn-sm">Remover</button></div>' +
+            '<div class="row-between" style="margin-bottom:6px;"><strong style="font-size:13px;color:var(--esv-broto);">Corte ' + (idx + 1) + '</strong><button class="btn btn-sm">' + icon('close', 'picto-sm') + ' Remover</button></div>' +
             '<input type="text" placeholder="Gancho (3s iniciais)" style="margin-bottom:6px;" />' +
             '<textarea placeholder="Legenda para Reels e TikTok" style="min-height:70px;"></textarea>';
           var inp = card.querySelector('input');
@@ -1558,6 +1723,7 @@
           var ep = getActiveEp();
           if (!(ep.raw || '').trim()) { toast('Cole o texto cru primeiro!', true); return; }
           var btn = document.getElementById('runAllGeminiBtn');
+          var origHtml = btn.innerHTML;
           var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
           ep.audit = runLocalAudit(ep.raw);
           if (!hasKey) {
@@ -1575,7 +1741,7 @@
             return;
           }
           btn.disabled = true;
-          btn.textContent = '⏳ Gerando pacote completo com Gemini...';
+          btn.textContent = 'Gerando pacote completo com Gemini...';
           var fullPrompt = 'Você é editor do podcast Esverdeando (apresentado pela engenheira ambiental Martha Mizukami). ' +
             'Analise o capítulo cru abaixo para 2026 e responda APENAS em JSON válido (sem ```json) com as chaves:\n' +
             '{ "atualizado": "capítulo completo atualizado para 2026 sem encurtar fatos", ' +
@@ -1609,7 +1775,7 @@
             setStep(4);
           }).finally(function () {
             btn.disabled = false;
-            btn.textContent = '🚀 Rodar Pacote Completo (Atualizado + Roteiro + Spotify + Cortes)';
+            btn.innerHTML = origHtml;
           });
         });
 
@@ -1619,10 +1785,11 @@
           var currentScript = document.getElementById('scriptInput').value.trim();
           if (!currentScript) { toast('Monte ou gere um roteiro primeiro.', true); return; }
           var hasKey = !!(safeGet(AI_KEY_STORAGE) || '').trim();
-          if (!hasKey) { toast('Ative sua chave Gemini em "✨ IA do Estúdio" para arrumar as falas.', true); return; }
+          if (!hasKey) { toast('Ative sua chave Gemini em "IA" para arrumar as falas.', true); return; }
           var btn = document.getElementById('polishSpeechBtn');
+          var origHtml = btn.innerHTML;
           btn.disabled = true;
-          btn.textContent = '⏳ Ajustando falas...';
+          btn.textContent = 'Ajustando falas...';
           var p = 'Reescreva APENAS para soar mais natural no jeito de falar abaixo, mantendo 100% do conteúdo, ordem, tamanho e marcações [PAUSA]/[ÊNFASE]/[BORDÃO]:\n' +
             'Estilo: ' + state.voiceTone + '\n\nRoteiro:\n' + currentScript;
           callGemini(p).then(function (txt) {
@@ -1637,7 +1804,7 @@
             toast('Erro no Gemini: ' + err.message, true);
           }).finally(function () {
             btn.disabled = false;
-            btn.textContent = '🪄 Arrumar falas pro meu jeito (Gemini)';
+            btn.innerHTML = origHtml;
           });
         });
 
@@ -1698,7 +1865,7 @@
           var chip = document.createElement('button');
           chip.className = 'btn btn-sm';
           chip.style.borderColor = '#E85D2A';
-          chip.textContent = '🚩 ' + sec.toFixed(1) + 's';
+          chip.innerHTML = icon('flag', 'picto-sm') + ' ' + sec.toFixed(1) + 's';
           chip.addEventListener('click', function () {
             var a = document.getElementById('recordedAudio');
             a.currentTime = sec;
@@ -1714,10 +1881,10 @@
           if (tpInterval) {
             clearInterval(tpInterval);
             tpInterval = null;
-            btn.textContent = '▶ Rolar Texto';
+            btn.innerHTML = icon('play', 'picto-sm picto-fill') + ' Rolar Texto';
           } else {
             tpInterval = setInterval(function () { box.scrollTop += 1; }, 45);
-            btn.textContent = '⏸ Pausar Rolagem';
+            btn.innerHTML = icon('pause', 'picto-sm picto-fill') + ' Pausar Rolagem';
           }
         });
 
@@ -1884,10 +2051,10 @@
           safeSet(AI_KEY_STORAGE, document.getElementById('aiKeyInput').value.trim());
           safeSet(AI_MODEL_STORAGE, document.getElementById('aiModelSelect').value);
           callGemini('Responda apenas: OK').then(function () {
-            toast('✅ Conexão com Gemini funcionando!');
+            toast('Conexão com Gemini funcionando!');
             updateAiBadge();
           }).catch(function (err) {
-            toast('❌ Falha na conexão: ' + err.message, true);
+            toast('Falha na conexão: ' + err.message, true);
           });
         });
       }
