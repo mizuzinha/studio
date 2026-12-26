@@ -64,67 +64,133 @@
     }
 
     .app-shell {
-      display: grid;
-      grid-template-columns: 270px 1fr;
-      min-height: 100vh;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      background: var(--esv-floresta);
-      border-right: 1px solid var(--esv-borda);
-      padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Main area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .topbar {
+      background: var(--esv-floresta);
+      border-bottom: 1px solid var(--esv-borda);
+      padding: 12px 18px;
+      padding-top: max(12px, env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--esv-borda);
+      min-width: 0;
     }
 
     .brand-logo {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       flex-shrink: 0;
       object-fit: contain;
     }
 
     .brand-title {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--esv-papel);
       line-height: 1;
     }
 
-    .brand-sub {
-      font-size: 11px;
+    .topbar-ep {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--esv-broto);
       margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 55vw;
     }
 
-    .ep-list {
+    /* Bottom Navigation Bar (sem sidebar) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--esv-floresta);
+      border-top: 1px solid var(--esv-borda);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-      max-height: calc(100vh - 180px);
-      padding-right: 4px;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .nav-btn:hover {
+      color: var(--esv-papel);
+      background: rgba(245, 242, 232, 0.08);
+    }
+
+    .nav-btn.active {
+      background: rgba(168, 224, 95, 0.18);
+      color: var(--esv-broto);
+    }
+
+    .ep-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
     }
 
     .ep-item {
       width: 100%;
       text-align: left;
-      background: rgba(245, 242, 232, 0.04);
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 9px 10px;
+      background: rgba(15, 26, 14, 0.5);
+      border: 1px solid var(--esv-borda);
+      border-radius: 12px;
+      padding: 12px;
       color: var(--esv-papel);
       cursor: pointer;
       transition: 0.15s ease;
@@ -151,70 +217,13 @@
     .ep-item-title {
       font-size: 13px;
       font-weight: 600;
-      margin-top: 2px;
-      line-height: 1.25;
-    }
-
-    /* Main area */
-    .main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .topbar {
-      background: var(--esv-floresta);
-      border-bottom: 1px solid var(--esv-borda);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .topbar-ep {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--esv-papel);
-    }
-
-    .tabs-bar {
-      display: flex;
-      gap: 6px;
-      padding: 10px 20px;
-      background: rgba(15, 61, 34, 0.55);
-      border-bottom: 1px solid var(--esv-borda);
-      overflow-x: auto;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--esv-papel);
-      background: rgba(245, 242, 232, 0.07);
-    }
-
-    .tab-btn.active {
-      background: var(--esv-broto);
-      color: #0F2616;
+      margin-top: 3px;
+      line-height: 1.3;
     }
 
     .content {
-      padding: 20px;
-      max-width: 1180px;
+      padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+      max-width: 1040px;
       width: 100%;
       margin: 0 auto;
     }
@@ -480,63 +489,64 @@
     .toast.err {
       border-color: var(--esv-rec);
       background: #3A1912;
+    /* Responsive (iPhone & iPad) */
+    @media (max-width: 860px) {
+      .topbar { padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
+      .brand-title { font-size: 16px; }
+      .content { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
+      .card { padding: 14px; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .ep-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      .row-between { align-items: flex-start; }
+      .tp-box { font-size: 19px; padding: 16px; height: 220px; }
     }
 
-    /* Responsive */
-    @media (max-width: 860px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .sidebar { border-right: none; border-bottom: 1px solid var(--esv-borda); }
-      .ep-list { max-height: 170px; flex-direction: row; overflow-x: auto; overflow-y: hidden; }
-      .ep-item { min-width: 190px; }
-      .stepper { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 480px) {
+      .topbar-ep { max-width: 46vw; }
+      .nav-btn { font-size: 10px; padding: 6px 2px; }
+      .nav-btn .nav-ico { font-size: 15px; }
+      .btn { width: 100%; justify-content: center; }
+      .row .btn-sm { width: auto; }
+      .topbar .btn-sm { width: auto; }
+      #aiStatusBadge { display: none; }
+      .ep-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" id="brandLogoSvg">
-          <rect width="100" height="100" rx="22" fill="#0F3D22"/>
-          <path d="M28 20L78 50L28 80Z" fill="#2998E8"/>
-          <path d="M20 74C38 66 56 54 78 44C74 62 58 78 36 84C28 86 22 82 20 74Z" fill="#159A47"/>
-          <path d="M30 78C46 68 62 58 76 50" stroke="#F5F2E8" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="52" cy="54" r="6" fill="#A8E05F"/>
-          <circle cx="66" cy="46" r="5" fill="#57B86A"/>
-        </svg>
-        <div>
-          <div class="brand-title">ESVERDEANDO</div>
-          <div class="brand-sub">Estúdio do Podcast</div>
-        </div>
-      </div>
-
-      <button class="btn btn-primary btn-sm" id="addEpisodeBtn">+ Novo Episódio</button>
-      <div class="ep-list" id="episodeList"></div>
-    </aside>
-
-    <!-- MAIN -->
+    <!-- MAIN (sem sidebar) -->
     <main class="main">
       <header class="topbar">
-        <div>
-          <div class="topbar-ep" id="activeEpHeader">Ep. 1 — Fundamentos da Sustentabilidade</div>
-          <div style="font-size:12px;color:var(--muted);">Sustentabilidade Descomplicada • Martha Mizukami</div>
+        <div class="brand">
+          <img src="./logo-play.png" alt="Logo Esverdeando" class="brand-logo" id="brandLogoImg" onerror="this.style.display='none'; document.getElementById('brandLogoFallback').style.display='flex';" />
+          <div id="brandLogoFallback" class="brand-logo" style="display:none;align-items:center;justify-content:center;background:#0F3D22;border:1px solid var(--esv-broto);font-size:18px;">▶️</div>
+          <div style="min-width:0;">
+            <div class="brand-title">ESVERDEANDO</div>
+            <div class="topbar-ep" id="activeEpHeader">Ep. 1 — Fundamentos da Sustentabilidade</div>
+          </div>
         </div>
         <div class="row">
           <span class="badge" id="aiStatusBadge">Modo Local</span>
-          <button class="btn btn-sm" id="openAiModalBtn">✨ IA do Estúdio (Gemini)</button>
+          <button class="btn btn-sm" id="openAiModalBtn">✨ IA</button>
         </div>
       </header>
 
-      <nav class="tabs-bar" id="tabsBar">
-        <button class="tab-btn active" data-tab="oficina">1. Capítulo &amp; Roteiro</button>
-        <button class="tab-btn" data-tab="gravar">2. Gravar &amp; Editar Áudio</button>
-        <button class="tab-btn" data-tab="spotify">3. Legenda Spotify</button>
-        <button class="tab-btn" data-tab="cortes">4. Cortes Reels &amp; TikTok</button>
-        <button class="tab-btn" data-tab="capa">5. Previews (Capa &amp; Legenda)</button>
-      </nav>
-
       <div class="content">
+        <!-- ABA 0: EPISÓDIOS (acessada pelo menu inferior) -->
+        <section class="tab-panel" id="tab-episodios">
+          <div class="card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <div>
+                <h2 class="card-title">Episódios do Esverdeando</h2>
+                <p class="card-desc" style="margin-bottom:0;">Toque em um episódio para abrir o capítulo, roteiro, gravação, legenda e previews dele.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="addEpisodeBtn">+ Novo Episódio</button>
+            </div>
+            <div class="ep-grid" id="episodeList"></div>
+          </div>
+        </section>
+
         <!-- ABA 1: OFICINA -->
         <section class="tab-panel active" id="tab-oficina">
           <div class="stepper">
@@ -763,6 +773,34 @@
         </section>
       </div>
     </main>
+
+    <!-- MENU INFERIOR FIXO -->
+    <nav class="bottom-nav" id="tabsBar" aria-label="Navegação principal">
+      <button class="nav-btn" data-tab="episodios">
+        <span class="nav-ico">📚</span>
+        <span>Episódios</span>
+      </button>
+      <button class="nav-btn active" data-tab="oficina">
+        <span class="nav-ico">📝</span>
+        <span>Roteiro</span>
+      </button>
+      <button class="nav-btn" data-tab="gravar">
+        <span class="nav-ico">🎙️</span>
+        <span>Gravar</span>
+      </button>
+      <button class="nav-btn" data-tab="spotify">
+        <span class="nav-ico">🎧</span>
+        <span>Spotify</span>
+      </button>
+      <button class="nav-btn" data-tab="cortes">
+        <span class="nav-ico">✂️</span>
+        <span>Cortes</span>
+      </button>
+      <button class="nav-btn" data-tab="capa">
+        <span class="nav-ico">🖼️</span>
+        <span>Previews</span>
+      </button>
+    </nav>
   </div>
 
   <!-- MODAL IA GEMINI -->
@@ -1376,14 +1414,15 @@
       }
 
       function bindEvents() {
-        // Tabs
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        // Tabs (menu inferior)
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var target = btn.getAttribute('data-tab');
-            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.remove('active'); });
             document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
             btn.classList.add('active');
             document.getElementById('tab-' + target).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             if (target === 'gravar') { renderTeleprompter(); drawWaveform(); }
             if (target === 'capa') updatePreviews();
           });
