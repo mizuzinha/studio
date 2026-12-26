@@ -2,8 +2,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Esverdeando — Estúdio</title>
+
+  <!-- Ícone oficial e suporte para salvar na Tela de Início (iPhone / iPad) -->
+  <link rel="icon" type="image/png" href="./logo-play.png" />
+  <link rel="apple-touch-icon" href="./logo-play.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo-play.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Esverdeando" />
+  <meta name="theme-color" content="#0F3D22" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
@@ -89,8 +100,8 @@
       height: 18px;
     }
     .picto-lg {
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
     }
 
     .app-shell {
@@ -157,7 +168,7 @@
       max-width: 55vw;
     }
 
-    /* Bottom Navigation Bar (sem sidebar) */
+    /* Bottom Navigation Bar (sem sidebar, apenas pictogramas; label só no ativo) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -169,26 +180,27 @@
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 2px;
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+      min-height: 60px;
     }
 
     .nav-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 7px 4px;
-      border-radius: 10px;
+      padding: 8px 4px;
+      border-radius: 12px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      transition: 0.15s ease;
+      gap: 3px;
+      transition: background 0.15s ease, color 0.15s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -196,8 +208,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-btn .nav-label {
+      display: none;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
     }
 
     .nav-btn:hover {
@@ -208,6 +226,11 @@
     .nav-btn.active {
       background: rgba(168, 224, 95, 0.18);
       color: var(--esv-broto);
+      padding: 6px 4px;
+    }
+
+    .nav-btn.active .nav-label {
+      display: block;
     }
 
     .ep-grid {
@@ -503,7 +526,7 @@
     /* Toast */
     .toast-wrap {
       position: fixed;
-      bottom: 82px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
       right: 18px;
       display: flex;
       flex-direction: column;
@@ -544,7 +567,8 @@
 
     @media (max-width: 480px) {
       .topbar-ep { max-width: 46vw; }
-      .nav-btn { font-size: 10px; padding: 6px 2px; }
+      .nav-btn { font-size: 10px; padding: 8px 2px; }
+      .nav-btn.active { padding: 6px 2px; }
       .btn { width: 100%; justify-content: center; }
       .row .btn-sm { width: auto; }
       .topbar .btn-sm { width: auto; }
@@ -556,11 +580,12 @@
 <body>
   <!-- Biblioteca de Pictogramas SVG (inspiração japonesa: traço geométrico, silhueta limpa) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <!-- Lista de episódios (playlist com pequeno play) -->
     <symbol id="p-episodes" viewBox="0 0 24 24">
-      <rect x="4" y="4" width="6" height="16" rx="1.5"/>
-      <rect x="14" y="4" width="6" height="16" rx="1.5"/>
-      <line x1="7" y1="8" x2="7" y2="12"/>
-      <line x1="17" y1="8" x2="17" y2="12"/>
+      <line x1="4" y1="6" x2="20" y2="6"/>
+      <line x1="4" y1="12" x2="14" y2="12"/>
+      <line x1="4" y1="18" x2="14" y2="18"/>
+      <polygon points="17 11.5 21 15 17 18.5 17 11.5"/>
     </symbol>
     <symbol id="p-script" viewBox="0 0 24 24">
       <rect x="5" y="3" width="14" height="18" rx="2"/>
@@ -934,31 +959,31 @@
       </div>
     </main>
 
-    <!-- MENU INFERIOR FIXO (Pictogramas) -->
+    <!-- MENU INFERIOR FIXO (Pictogramas; nome aparece só na aba ativa) -->
     <nav class="bottom-nav" id="tabsBar" aria-label="Navegação principal">
-      <button class="nav-btn" data-tab="episodios">
+      <button class="nav-btn" data-tab="episodios" title="Episódios" aria-label="Episódios">
         <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-episodes"/></svg></span>
-        <span>Episódios</span>
+        <span class="nav-label">Episódios</span>
       </button>
-      <button class="nav-btn active" data-tab="oficina">
+      <button class="nav-btn active" data-tab="oficina" title="Roteiro" aria-label="Roteiro">
         <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-script"/></svg></span>
-        <span>Roteiro</span>
+        <span class="nav-label">Roteiro</span>
       </button>
-      <button class="nav-btn" data-tab="gravar">
+      <button class="nav-btn" data-tab="gravar" title="Gravar" aria-label="Gravar">
         <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-mic"/></svg></span>
-        <span>Gravar</span>
+        <span class="nav-label">Gravar</span>
       </button>
-      <button class="nav-btn" data-tab="spotify">
+      <button class="nav-btn" data-tab="spotify" title="Spotify" aria-label="Spotify">
         <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-headphones"/></svg></span>
-        <span>Spotify</span>
+        <span class="nav-label">Spotify</span>
       </button>
-      <button class="nav-btn" data-tab="cortes">
+      <button class="nav-btn" data-tab="cortes" title="Cortes" aria-label="Cortes">
         <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-scissors"/></svg></span>
-        <span>Cortes</span>
+        <span class="nav-label">Cortes</span>
       </button>
-      <button class="nav-btn" data-tab="capa">
+      <button class="nav-btn" data-tab="capa" title="Previews" aria-label="Previews">
         <span class="nav-ico"><svg class="picto picto-lg"><use href="#p-frame"/></svg></span>
-        <span>Previews</span>
+        <span class="nav-label">Previews</span>
       </button>
     </nav>
   </div>
